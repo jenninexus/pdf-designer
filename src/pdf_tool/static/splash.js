@@ -9,8 +9,17 @@
       surface.style.setProperty('--light-x', `${event.clientX - box.left}px`);
       surface.style.setProperty('--light-y', `${event.clientY - box.top}px`);
       surface.classList.add('has-pointer-light');
+      if (surface.id === 'hubSplash') {
+        // -0.5 to 0.5 from centre drives the crystal tilt and glass-page parallax.
+        surface.style.setProperty('--px', ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+        surface.style.setProperty('--py', ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
+      }
     }, { passive: true });
-    surface.addEventListener('pointerleave', () => surface.classList.remove('has-pointer-light'));
+    surface.addEventListener('pointerleave', () => {
+      surface.classList.remove('has-pointer-light');
+      surface.style.removeProperty('--px');
+      surface.style.removeProperty('--py');
+    });
   }
   const splash = document.getElementById('hubSplash');
   if (!splash) return;

@@ -1,6 +1,6 @@
 # Public Design Hub captures
 
-These historical screenshots were captured **2026-09-03** from a temporary
+`hub-splash.png` shows the current title screen (**2026-11-28**). The other screenshots were captured **2026-09-03** from a temporary
 git-tracked checkout (Jane Example only). Hub chrome comes from the working tree so the
 shots show the **title screen** (Open / Start wizard), **Wizard** (not Start) in the nav,
 centered vault Open actions, and Patreon/PayPal tip icons. They must never show a local

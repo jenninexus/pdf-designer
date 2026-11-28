@@ -34,13 +34,23 @@ the release experience exactly, run `python -m pdf_tool.preview examples`: the l
 only the tracked default resume, cover letter, letter, work samples, collage, and gallery examples.
 The [résumé studio walkthrough](../examples/README.md#resume-studio) links to the renderable examples.
 
-Library, Recipes, Vault, and Wizard open with a **PDF Designer** title screen. The
-faceted D and cyan/violet glass actions use a dedicated navy launch palette. Document
+Library, Recipes, Vault, and Wizard open with a **PDF Designer** title screen: the
+iridescent crystal D, the "Local document design studio" line, floating glass pages,
+slow liquid light and rainbow-rim buttons on a dedicated navy launch palette. Document
 export colors continue to follow the selected document palette. The welcome waits for
 **Open Design Hub** or **Start wizard**. Enter activates the focused action, and Escape
-opens the Hub. A mouse moves the ambient highlight. Reduced motion leaves the welcome
-static and dismisses it instantly on activation. `?no-splash=1` opens the destination
+opens the Hub. A mouse moves the ambient highlight, tilts the D and shifts the pages.
+Narrow or short windows drop the pages; phones pause the blurred layers. Reduced motion
+leaves the welcome static and dismisses it instantly on activation. `?no-splash=1` opens the destination
 directly, as do document, palette, and search links. `?splash=1` replays the welcome and is used by the packaged app.
+
+Hub chrome buttons share one family in `hub.css`: `.hub-btn` with `is-liquid` (primary),
+`is-glass`, `is-ice`, `is-violet`, `is-mint` or `is-quiet`. Recipes has Collage, Page models
+and Palettes jump links and stacks its tables on phones. Vault lists résumé packs first,
+with skills and role tracks side by side from 992px. The Wizard shows validation beside the field.
+
+The app mark and Windows icon are rebuilt from one master with
+`python scripts/build-app-icons.py <master.png>`.
 Open **Help & support** from Settings or the compact menu for contact and optional donations.
 
 The Hub links a generated Aesyna static adapter at `/_hub/hub-aesyna.css`; authoring

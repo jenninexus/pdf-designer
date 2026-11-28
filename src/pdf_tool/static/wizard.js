@@ -122,6 +122,29 @@
     }
   });
 
+  // Replace the browser bubble with a message that stays beside the field.
+  function clearFieldError(input) {
+    const note = input.nextElementSibling;
+    if (note?.classList.contains('field-error')) note.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+  }
+  let errorCount = 0;
+  form.addEventListener('invalid', event => {
+    event.preventDefault();
+    const input = event.target;
+    clearFieldError(input);
+    const note = document.createElement('span');
+    note.className = 'field-error';
+    note.id = 'fieldError' + ++errorCount;
+    note.textContent = input.validity.valueMissing ? 'Fill in this field.' : input.validationMessage;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-errormessage', note.id);
+    input.after(note);
+    if (form.querySelector('[aria-invalid="true"]') === input) input.focus();
+  }, true);
+  form.addEventListener('input', event => clearFieldError(event.target));
+
   function addJob(job = {}, focus = false) {
     const card = jobTemplate.content.firstElementChild.cloneNode(true);
     for (const field of jobFields) card.querySelector(`[name="${field}"]`).value = job[field] || '';
