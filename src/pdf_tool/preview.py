@@ -615,16 +615,15 @@ try {
   <div class="hub-splash-vignette" aria-hidden="true"></div>
   <div class="hub-splash-stage">
     <div class="hub-splash-page" aria-hidden="true"></div>
-    <p class="hub-splash-kicker">Local résumé studio</p>
-    <h1 class="hub-splash-mark" aria-label="PDF"><span>P</span><span>D</span><span>F</span></h1>
-    <p class="hub-splash-name">Designer</p>
-    <p class="hub-splash-sub">Design Hub</p>
+    <img class="hub-splash-mark" src="/_hub/hub-app-icon.png" width="256" height="256" alt="">
+    <h1 class="hub-splash-name">PDF Designer</h1>
+    <p class="hub-splash-sub">Design in HTML. Print what you see.</p>
     <div class="hub-splash-bar" aria-hidden="true"><i></i></div>
     <div class="hub-splash-actions">
-      <button type="button" class="hub-splash-open" id="hubSplashOpen">Open</button>
+      <button type="button" class="hub-splash-open" id="hubSplashOpen">Open Design Hub</button>
       <a class="hub-splash-wizard" id="hubSplashWizard" href="/wizard">Start wizard</a>
     </div>
-    <p class="hub-splash-hint">Opens automatically · Enter or Esc to skip</p>
+    <p class="hub-splash-hint">Your workspace stays local</p>
   </div>
 </div>
 <header class="hub-bar" aria-label="Design Hub toolbar">

@@ -35,9 +35,9 @@ def test_splash_assets_and_hub_pages_include_title_screen():
         assert SKIP in html
         assert MARK in html
         assert SCRIPT in html
-        assert ">P</span>" in html
-        assert ">D</span>" in html
-        assert ">F</span>" in html
+        assert 'class="hub-splash-mark" src="/_hub/hub-app-icon.png"' in html
+        assert 'class="hub-splash-name">PDF Designer</h1>' in html
+        assert 'id="hubSplashOpen">Open Design Hub</button>' in html
         assert 'id="hubSplashOpen"' in html
         assert 'id="hubSplashWizard"' in html
         assert "Enter to skip" not in html
@@ -60,6 +60,45 @@ def test_splash_auto_advances_preserving_deep_links_and_support_is_post_launch()
     assert 'id="hubSupport"' in APP_HTML
     modes = (ROOT / "hub-modes.js").read_text(encoding="utf-8")
     assert "/#hubSupport" in modes
+
+
+def test_splash_actions_and_reduced_motion_in_browser(tmp_path):
+    playwright = pytest.importorskip("playwright.sync_api")
+    handler = make_handler(tmp_path, [], load_palettes(tmp_path))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        runner = Thread(target=server.serve_forever, daemon=True)
+        runner.start()
+        origin = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with playwright.sync_playwright() as driver:
+                browser = driver.chromium.launch()
+                page = browser.new_page(viewport={"width": 1280, "height": 800})
+                page.goto(f"{origin}/?splash=1", wait_until="domcontentloaded")
+                dialog = page.get_by_role("dialog", name="PDF Designer")
+                open_hub = dialog.get_by_role("button", name="Open Design Hub")
+                wizard = dialog.get_by_role("link", name="Start wizard")
+                assert dialog.locator("img").evaluate("async image => { await image.decode(); return image.naturalWidth > 0; }")
+                assert abs(open_hub.bounding_box()["y"] - wizard.bounding_box()["y"]) < 1
+                page.keyboard.press("Tab")
+                assert wizard.evaluate("(el) => el === document.activeElement")
+                assert wizard.evaluate("(el) => getComputedStyle(el).outlineWidth") == "2px"
+                wizard.press("Enter")
+                page.wait_for_url(f"{origin}/wizard", wait_until="domcontentloaded")
+                page.set_viewport_size({"width": 320, "height": 568})
+                page.goto(f"{origin}/?splash=1", wait_until="domcontentloaded")
+                open_box = open_hub.bounding_box()
+                assert open_box["y"] < wizard.bounding_box()["y"]
+                assert open_box["height"] >= 44
+                page.mouse.click(open_box["x"] + open_box["width"] / 2, open_box["y"] + open_box["height"] / 2)
+                assert dialog.evaluate("(el) => el.classList.contains('is-out')")
+                dialog.wait_for(state="detached")
+                page.emulate_media(reduced_motion="reduce")
+                page.goto(f"{origin}/?splash=1", wait_until="load")
+                assert dialog.count() == 0
+                browser.close()
+        finally:
+            server.shutdown()
+            runner.join()
 
 
 def test_compact_navigation_keeps_modes_reachable_and_drawer_focus_contained(tmp_path):

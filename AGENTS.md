@@ -41,7 +41,7 @@ machine shares. The cache keeps one Chromium per Playwright *version*, so on a d
 `PLAYWRIGHT_BROWSERS_PATH` moves the shared cache for development only — never set it for the installed app
 (see [Windows desktop](docs/WINDOWS-ELECTRON.md)).
 
-The Hub's launch title dismisses within 2,700 ms total, including its 180 ms exit; Open, Start wizard,
+The Hub's launch title dismisses within 2,700 ms total, including its 180 ms exit; Open Design Hub, Start wizard,
 Enter, Escape, and reduced-motion preference can dismiss or skip it sooner. The start-screen Help & support section is reachable from the Settings gear or compact drawer. `hub-aesyna.css` is the generated visual-token
 adapter; `www-theme-kit` remains the breakpoint source of truth. See [`docs/PREVIEWER.md`](docs/PREVIEWER.md).
 

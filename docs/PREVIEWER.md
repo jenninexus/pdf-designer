@@ -34,9 +34,11 @@ the release experience exactly, run `python -m pdf_tool.preview examples`: the l
 only the tracked default resume, cover letter, letter, work samples, collage, and gallery examples.
 The [résumé studio walkthrough](../examples/README.md#resume-studio) links to the renderable examples.
 
-Library, Recipes, Vault, and Wizard open with a **PDF Designer** title screen. It
+Library, Recipes, Vault, and Wizard open with a **PDF Designer** title screen. The
+faceted D and cyan/violet glass actions use a dedicated navy launch palette. Document
+export colors continue to follow the selected document palette. The title screen
 targets **2,700 ms total**, including the **180 ms exit fade**, with a three-second acceptance cap;
-Open, Start wizard, Enter, or Escape can dismiss it sooner. Reduced-motion preference
+Open Design Hub, Start wizard, Enter, or Escape can dismiss it sooner. Reduced-motion preference
 skips the decorative launch immediately. `?no-splash=1` disables it; `?splash=1` forces
 it (the packaged app always launches this way). After dismissal, the same browser tab
 does not replay it. The splash has no donation prompt. Open **Help & support** on the Design Hub
