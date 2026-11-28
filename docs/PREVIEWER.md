@@ -36,14 +36,12 @@ The [résumé studio walkthrough](../examples/README.md#resume-studio) links to 
 
 Library, Recipes, Vault, and Wizard open with a **PDF Designer** title screen. The
 faceted D and cyan/violet glass actions use a dedicated navy launch palette. Document
-export colors continue to follow the selected document palette. The title screen
-targets **2,700 ms total**, including the **180 ms exit fade**, with a three-second acceptance cap;
-Open Design Hub, Start wizard, Enter, or Escape can dismiss it sooner. Reduced-motion preference
-skips the decorative launch immediately. `?no-splash=1` disables it; `?splash=1` forces
-it (the packaged app always launches this way). After dismissal, the same browser tab
-does not replay it. The splash has no donation prompt. Open **Help & support** on the Design Hub
-start page for contact and optional donation links. The Settings gear and the compact menu
-link to this section.
+export colors continue to follow the selected document palette. The welcome waits for
+**Open Design Hub** or **Start wizard**. Enter activates the focused action, and Escape
+opens the Hub. A mouse moves the ambient highlight. Reduced motion leaves the welcome
+static and dismisses it instantly on activation. `?no-splash=1` opens the destination
+directly, as do document, palette, and search links. `?splash=1` replays the welcome and is used by the packaged app.
+Open **Help & support** from Settings or the compact menu for contact and optional donations.
 
 The Hub links a generated Aesyna static adapter at `/_hub/hub-aesyna.css`; authoring
 tokens live in the `syna-theme-kit` PDF Designer profile. The `www-theme-kit` profile and

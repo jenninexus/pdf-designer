@@ -20,12 +20,8 @@ def test_splash_assets_and_hub_pages_include_title_screen():
     assert ".hub-splash" in css
     assert "hub-splash-mark" in css
     assert "pdf-designer.hub.splash" in js
-    assert "MAX_MS" in js
     assert "hubSplashOpen" in js
-    assert "Math.min(2700" in js
     assert "Math.min(180" in js
-    assert "MAX_MS - EXIT_MS - (performance.now() - started)" in js
-    assert "hub-splash-load 2.4s" in css
     assert ".hub-splash-open" in css
 
     pages = [APP_HTML]
@@ -43,10 +39,8 @@ def test_splash_assets_and_hub_pages_include_title_screen():
         assert "Enter to skip" not in html
 
 
-def test_splash_auto_advances_preserving_deep_links_and_support_is_post_launch():
+def test_splash_preserves_deep_links_and_support_is_post_launch():
     js = (ROOT / "splash.js").read_text(encoding="utf-8")
-    assert "deadline = setTimeout" in js
-    assert "if (reduced.matches) { dismiss(); return; }" in js
     assert "el.inert = true" in js
     assert "el.inert = inert" in js
     assert "splash.addEventListener(\"click\"" not in js
@@ -74,11 +68,15 @@ def test_splash_actions_and_reduced_motion_in_browser(tmp_path):
                 browser = driver.chromium.launch()
                 page = browser.new_page(viewport={"width": 1280, "height": 800})
                 page.goto(f"{origin}/?splash=1", wait_until="domcontentloaded")
+                page.wait_for_timeout(3000)
                 dialog = page.get_by_role("dialog", name="PDF Designer")
                 open_hub = dialog.get_by_role("button", name="Open Design Hub")
                 wizard = dialog.get_by_role("link", name="Start wizard")
                 assert dialog.locator("img").evaluate("async image => { await image.decode(); return image.naturalWidth > 0; }")
                 assert abs(open_hub.bounding_box()["y"] - wizard.bounding_box()["y"]) < 1
+                page.mouse.move(50, 80)
+                assert dialog.evaluate("(el) => el.style.getPropertyValue('--light-x')") == "50px"
+                assert dialog.locator(".hub-splash-hint svg").is_visible()
                 page.keyboard.press("Tab")
                 assert wizard.evaluate("(el) => el === document.activeElement")
                 assert wizard.evaluate("(el) => getComputedStyle(el).outlineWidth") == "2px"
@@ -94,6 +92,11 @@ def test_splash_actions_and_reduced_motion_in_browser(tmp_path):
                 dialog.wait_for(state="detached")
                 page.emulate_media(reduced_motion="reduce")
                 page.goto(f"{origin}/?splash=1", wait_until="load")
+                assert dialog.is_visible()
+                page.mouse.move(60, 90)
+                assert dialog.evaluate("(el) => !el.classList.contains('has-pointer-light')")
+                assert dialog.locator(".hub-splash-orb-a").evaluate("(el) => getComputedStyle(el).animationName") == "none"
+                page.keyboard.press("Escape")
                 assert dialog.count() == 0
                 browser.close()
         finally:

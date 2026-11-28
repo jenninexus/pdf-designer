@@ -419,7 +419,7 @@ def resolve_document_asset(root: Path, rel: str) -> Path | None:
         or _EXPORT_EXCLUDE_PARTS.intersection(parts)
         or parts[0] in {"private", "users", "vaults", "profiles", "brands", "plans"}
         or parts[:2] in {
-            ("storage", "docs"), ("storage", "users"), ("storage", "vaults"),
+            ("storage", "docs"), ("storage", "dev"), ("storage", "users"), ("storage", "vaults"),
             ("storage", "profiles"), ("storage", "brand-design"), ("src", "pdf_tool"),
             ("desktop", "runtime"), ("desktop", "workspace-seed"),
         }
@@ -595,13 +595,15 @@ APP_HTML = """<!doctype html>
 <link rel="preload" as="image" href="/_hub/hub-app-icon.png">
 <link rel="icon" type="image/png" href="/_hub/hub-app-icon.png">
 <script>
-window.__pdfSplashStart = performance.now();
 try {
   var q = new URLSearchParams(location.search);
   var skip = sessionStorage.getItem("pdf-designer.hub.splash") === "1";
   var force = q.has("splash");
-  var off = q.has("no-splash") || q.get("search") === "1";
-  if ((skip && !force) || (off && !force)) document.documentElement.classList.add("hub-splash-skip");
+  var off = q.has("no-splash") || q.has("doc") || q.has("palette") || q.get("search") === "1";
+  if (!force && (skip || off)) {
+    document.documentElement.classList.add("hub-splash-skip");
+    if (q.has("no-splash")) sessionStorage.setItem("pdf-designer.hub.splash", "1");
+  }
 } catch (e) {}
 </script>
 </head>
@@ -618,12 +620,12 @@ try {
     <img class="hub-splash-mark" src="/_hub/hub-app-icon.png" width="256" height="256" alt="">
     <h1 class="hub-splash-name">PDF Designer</h1>
     <p class="hub-splash-sub">Design in HTML. Print what you see.</p>
-    <div class="hub-splash-bar" aria-hidden="true"><i></i></div>
+    <div class="hub-splash-bar" aria-hidden="true"></div>
     <div class="hub-splash-actions">
       <button type="button" class="hub-splash-open" id="hubSplashOpen">Open Design Hub</button>
       <a class="hub-splash-wizard" id="hubSplashWizard" href="/wizard">Start wizard</a>
     </div>
-    <p class="hub-splash-hint">Your workspace stays local</p>
+    <p class="hub-splash-hint"><svg width="15" height="16" viewBox="0 0 16 18" aria-hidden="true" focusable="false"><path d="M4.5 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="7" width="12" height="10" rx="2.5" fill="currentColor"/><path d="M8 11v2" stroke="#10182b" stroke-width="1.5" stroke-linecap="round"/></svg> Your workspace stays local</p>
   </div>
 </div>
 <header class="hub-bar" aria-label="Design Hub toolbar">
@@ -2066,7 +2068,7 @@ openPaletteFromQuery();
 """
 
 
-def make_handler(root: Path, docs: list[dict], palettes: list[dict]):
+def make_handler(root: Path, docs: list[dict], palettes: list[dict], *, theme_demo: Path | None = None):
     root = root.resolve()
 
     def library_page(documents, current_palettes, profiles):
@@ -2131,6 +2133,12 @@ def make_handler(root: Path, docs: list[dict], palettes: list[dict]):
             if not self._allowed_request():
                 return
             path = unquote(urlparse(self.path).path)
+            if path == "/theme-demo":
+                if theme_demo is None or not theme_demo.is_file():
+                    self.send_error(404)
+                else:
+                    self._send(200, theme_demo.read_bytes(), "text/html; charset=utf-8")
+                return
             if path in ("/", "/index.html"):
                 current_docs = scan_documents(root, servable_only=True)
                 current_palettes = load_palettes(root)
@@ -2408,13 +2416,15 @@ def serve(
     open_browser: bool = True,
     ready_file: str | Path | None = None,
     preferred_port: int = 0,
+    dev_theme_demo: bool = False,
 ):
     root_path = Path(root).resolve() if root else _REPO_ROOT
     if not root_path.is_dir():
         raise FileNotFoundError(root_path)
     docs = scan_documents(root_path, servable_only=True)
     palettes = load_palettes(root_path)
-    handler = make_handler(root_path, docs, palettes)
+    theme_demo = _REPO_ROOT / "storage/dev/theme-demo.html" if dev_theme_demo else None
+    handler = make_handler(root_path, docs, palettes, theme_demo=theme_demo)
     try:
         server = ThreadingHTTPServer(("127.0.0.1", preferred_port or port), handler)
     except OSError:
@@ -2446,6 +2456,7 @@ def main() -> None:
     port = 8787
     preferred_port = 0
     open_browser = True
+    dev_theme_demo = False
     root = None
     ready_file = None
     i = 0
@@ -2459,6 +2470,8 @@ def main() -> None:
         elif a == "--preferred-port":
             preferred_port = int(args[i + 1])
             i += 1
+        elif a == "--dev-theme-demo":
+            dev_theme_demo = True
         elif a == "--no-open":
             open_browser = False
         elif a == "--ready-file":
@@ -2473,7 +2486,7 @@ def main() -> None:
             root = a
         i += 1
     serve(root, port=port, open_browser=open_browser, ready_file=ready_file,
-          preferred_port=preferred_port)
+          preferred_port=preferred_port, dev_theme_demo=dev_theme_demo)
 
 
 if __name__ == "__main__":

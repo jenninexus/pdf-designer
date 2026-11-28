@@ -2361,7 +2361,6 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   color: #f5f4ff;
   cursor: default;
   transition: opacity calc(var(--hub-splash-exit-ms) * 1ms) var(--ae-ease);
-  animation: hub-splash-deadline 0s calc(var(--hub-splash-max-ms) * 1ms) forwards;
 }
 .hub-splash.is-out {
   opacity: 0;
@@ -2393,7 +2392,7 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   top: 6%;
   left: -8%;
   background: color-mix(in srgb, var(--splash-cyan) 28%, transparent);
-  animation: hub-splash-drift 2.4s var(--ae-glide) both;
+  animation: hub-splash-drift 12s ease-in-out infinite;
 }
 .hub-splash-orb-b {
   width: min(48vw, 380px);
@@ -2401,7 +2400,7 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   right: -10%;
   bottom: 2%;
   background: color-mix(in srgb, var(--splash-violet) 32%, transparent);
-  animation: hub-splash-drift 2.4s var(--ae-glide) both reverse;
+  animation: hub-splash-drift 12s ease-in-out infinite reverse;
 }
 .hub-splash-orb-c {
   width: min(28vw, 220px);
@@ -2409,7 +2408,7 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   left: 42%;
   top: 58%;
   background: color-mix(in srgb, var(--splash-cyan) 12%, transparent);
-  animation: hub-splash-drift 2.4s var(--ae-glide) both;
+  animation: hub-splash-drift 12s ease-in-out infinite;
 }
 .hub-splash-grain {
   opacity: 0.045;
@@ -2493,19 +2492,23 @@ html.hub-splash-skip .hub-splash { display: none !important; }
 }
 .hub-splash-bar {
   width: min(220px, 56vw);
-  height: 2px;
+  height: 1px;
   margin-top: 18px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
+  background: linear-gradient(90deg, transparent, var(--splash-cyan), var(--splash-violet), transparent);
 }
-.hub-splash-bar > i {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: inherit;
-  background: var(--splash-edge);
-  animation: hub-splash-load 2.4s var(--ae-ease) forwards;
+.hub-splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 340px 260px at var(--light-x, 50%) var(--light-y, 45%),
+    rgba(96, 193, 255, 0.15), rgba(145, 111, 255, 0.05) 58%, transparent);
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+.hub-splash.has-pointer-light::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce), (any-hover: none) {
+  .hub-splash.has-pointer-light::before { opacity: 0; }
 }
 .hub-splash-actions {
   width: min(100%, 24rem);
@@ -2532,6 +2535,7 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   text-decoration: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(4, 10, 26, 0.38);
   cursor: pointer;
+  transition: filter 180ms ease, box-shadow 180ms ease;
 }
 .hub-splash-open {
   background: linear-gradient(112deg, #116177, #29478e 52%, #63379a) padding-box, var(--splash-edge) border-box;
@@ -2541,13 +2545,19 @@ html.hub-splash-skip .hub-splash { display: none !important; }
     linear-gradient(110deg, #6292aa, #8c72bb) border-box;
 }
 .hub-splash-open:hover,
-.hub-splash-wizard:hover { filter: brightness(1.13); }
+.hub-splash-wizard:hover {
+  filter: brightness(1.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 18px rgba(129,178,255,.19);
+}
 .hub-splash-open:focus-visible,
 .hub-splash-wizard:focus-visible {
   outline: 2px solid var(--splash-cyan);
   outline-offset: 4px;
 }
 .hub-splash-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 14px 0 0;
   font-size: 0.82rem;
   color: #bdcce2;
@@ -2556,9 +2566,9 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   .hub-splash-open, .hub-splash-wizard { border-color: ButtonText; }
 }
 
-@keyframes hub-splash-load {
-  from { width: 0; }
-  to { width: 100%; }
+@keyframes hub-splash-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes hub-splash-drift {
   0%, 100% { transform: translate(0, 0) scale(1); }
@@ -2674,7 +2684,6 @@ html.hub-splash-skip .hub-splash { display: none !important; }
 .hub-bar .hub-export-split .hub-more[open] > summary {
   background: color-mix(in srgb, var(--dash-accent) 22%, transparent);
 }
-@keyframes hub-splash-deadline { to { visibility: hidden; pointer-events: none; } }
 
 @media (min-width: 1200px) {
   .hub-bar .hub-modes .hub-link,

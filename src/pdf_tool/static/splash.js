@@ -1,16 +1,25 @@
-/* Decorative launch, never a loading gate: max 2.7s including its short exit. */
+/* Welcome remains visible until an action dismisses it. */
 (function () {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fineHover = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  for (const surface of document.querySelectorAll('#hubSplash, [data-pointer-light]')) {
+    surface.addEventListener('pointermove', event => {
+      if (!fineHover.matches || reduced.matches || event.pointerType !== 'mouse') return;
+      const box = surface.getBoundingClientRect();
+      surface.style.setProperty('--light-x', `${event.clientX - box.left}px`);
+      surface.style.setProperty('--light-y', `${event.clientY - box.top}px`);
+      surface.classList.add('has-pointer-light');
+    }, { passive: true });
+    surface.addEventListener('pointerleave', () => surface.classList.remove('has-pointer-light'));
+  }
   const splash = document.getElementById('hubSplash');
   if (!splash) return;
   if (document.documentElement.classList.contains('hub-splash-skip')) {
     splash.remove();
     return;
   }
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const styles = getComputedStyle(document.documentElement);
-  const MAX_MS = Math.min(2700, parseFloat(styles.getPropertyValue('--hub-splash-max-ms')) || 2700);
   const EXIT_MS = Math.min(180, parseFloat(styles.getPropertyValue('--hub-splash-exit-ms')) || 180);
-  const started = window.__pdfSplashStart ?? performance.now();
   const previousFocus = document.activeElement;
   const inertStates = [...document.body.children].filter(el => el !== splash && el.tagName !== 'SCRIPT')
     .map(el => [el, el.inert]);
@@ -19,12 +28,10 @@
   const wizardLink = document.getElementById('hubSplashWizard');
   let closed = false;
   let finished = false;
-  let deadline;
   let fallback;
   function finish(href) {
     if (finished) return;
     finished = true;
-    clearTimeout(deadline);
     clearTimeout(fallback);
     inertStates.forEach(([el, inert]) => { el.inert = inert; });
     const needsFocus = splash.contains(document.activeElement);
@@ -40,9 +47,7 @@
     if (closed) return;
     closed = true;
     window.removeEventListener('keydown', onKey);
-    reduced.removeEventListener('change', onMotionChange);
     try { sessionStorage.setItem('pdf-designer.hub.splash', '1'); } catch (_) {}
-    clearTimeout(deadline);
     if (reduced.matches) { finish(href); return; }
     splash.classList.add('is-out');
     splash.addEventListener('transitionend', event => {
@@ -50,7 +55,6 @@
     });
     fallback = setTimeout(() => finish(href), EXIT_MS);
   }
-  function onMotionChange() { if (reduced.matches) dismiss(); }
   function onKey(event) {
     if (event.key === 'Escape') { event.preventDefault(); dismiss(); }
     else if (event.key === 'Tab') {
@@ -68,8 +72,5 @@
   openBtn?.addEventListener('click', event => { event.preventDefault(); dismiss(); });
   wizardLink?.addEventListener('click', event => { event.preventDefault(); dismiss('/wizard'); });
   window.addEventListener('keydown', onKey);
-  reduced.addEventListener('change', onMotionChange);
-  if (reduced.matches) { dismiss(); return; }
   openBtn?.focus({ preventScroll: true });
-  deadline = setTimeout(() => dismiss(), Math.max(0, MAX_MS - EXIT_MS - (performance.now() - started)));
 })();
