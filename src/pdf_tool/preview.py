@@ -1107,6 +1107,21 @@ function repositionOpenFolderMenus() {
 }
 window.addEventListener("resize", repositionOpenFolderMenus);
 
+function closeBarMenus() {
+  const open = document.querySelectorAll(".hub-bar .hub-more[open]");
+  if (!open.length) return;
+  window.hubCloseContainedSelects?.();
+  open.forEach(menu => { menu.open = false; });
+}
+document.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".hub-bar .hub-more, .hub-select-menu, .hub-folder-menu")) return;
+  closeBarMenus();
+});
+// A click inside the preview frame never reaches this document; focus moving there does.
+window.addEventListener("blur", () => setTimeout(() => {
+  if (document.activeElement?.tagName === "IFRAME") closeBarMenus();
+}, 0));
+
 /* Horizontal wheel-scroll on the header strip (and its scrollbar). */
 (function hubBarWheelScroll() {
   const sc = document.getElementById("hubBarScroll");
@@ -1149,11 +1164,12 @@ function ensureHubScrollbars(doc) {
   const style = doc.createElement("style");
   style.id = "hub-scroll-theme";
   style.textContent =
-    "html{scrollbar-width:thin;scrollbar-color:rgba(66,244,200,.55) rgba(13,15,20,.35);}" +
+    "@media screen{:root[data-hub-canvas] body{background:color-mix(in srgb,var(--bg) 16%,#191a26)!important;}}" +
+    "html{scrollbar-width:thin;scrollbar-color:rgba(143,152,196,.55) rgba(13,15,20,.35);}" +
     "*::-webkit-scrollbar{width:10px;height:10px;}" +
     "*::-webkit-scrollbar-track{background:rgba(13,15,20,.35);}" +
-    "*::-webkit-scrollbar-thumb{background:rgba(66,244,200,.45);border-radius:999px;}" +
-    "*::-webkit-scrollbar-thumb:hover{background:rgba(66,244,200,.7);}";
+    "*::-webkit-scrollbar-thumb{background:rgba(143,152,196,.45);border-radius:999px;}" +
+    "*::-webkit-scrollbar-thumb:hover{background:rgba(143,152,196,.7);}";
   doc.head.appendChild(style);
 }
 
@@ -1173,6 +1189,18 @@ function applyPalette(iframe) {
     st.setProperty(key, value);
   }
   appliedPaletteVars.set(doc, originals);
+  markHubCanvas(doc);
+}
+
+// Screen preview only (exports render from the source file). A dark document with a
+// painted sheet gets a charcoal canvas around it, lightly tinted by its palette.
+function markHubCanvas(doc) {
+  const root = doc.documentElement;
+  const sheet = doc.querySelector(".page");
+  const hex = doc.defaultView.getComputedStyle(root).getPropertyValue("--bg").trim().match(/^#([0-9a-f]{6})$/i);
+  const dark = hex && [0, 2, 4].reduce((sum, i, n) => sum + parseInt(hex[1].slice(i, i + 2), 16) * [0.2126, 0.7152, 0.0722][n], 0) < 70;
+  const painted = sheet && doc.defaultView.getComputedStyle(sheet).backgroundColor !== "rgba(0, 0, 0, 0)";
+  root.toggleAttribute("data-hub-canvas", Boolean(dark && painted));
 }
 
 function activeProfile() {
