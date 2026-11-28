@@ -1503,7 +1503,7 @@ main.addEventListener("load", () => {
 new ResizeObserver(fitDocumentPreview).observe(main);
 paletteSel.addEventListener("change", () => {
   applyPalette(main);
-  document.querySelectorAll(".thumb iframe").forEach(f => applyPalette(f));
+  document.querySelectorAll(".thumb iframe, .hub-home-preview iframe").forEach(f => applyPalette(f));
 });
 
 const HOME_KINDS = ["resume","cover-letter","letter","work-samples","collage","gallery"];
@@ -1570,6 +1570,22 @@ function goHome(opts) {
   showHome();
   clearDocumentLocation();
 }
+// Scale a document page to the card width, and again whenever the card resizes.
+function wireHomePreview(frame) {
+  if (!frame) return;
+  const box = frame.parentElement;
+  const fit = () => {
+    if (!box.clientWidth) return;
+    const width = Math.max(frame.contentDocument?.body?.scrollWidth || 850, 320);
+    const scale = box.clientWidth / width;
+    frame.style.width = width + "px";
+    frame.style.height = (box.clientHeight / scale) + "px";
+    frame.style.transform = `scale(${scale})`;
+  };
+  frame.addEventListener("load", () => { applyPalette(frame); fit(); });
+  new ResizeObserver(fit).observe(box);
+}
+
 function buildHomeGrid() {
   const grid = document.getElementById("hubHomeGrid");
   if (!grid) return;
@@ -1581,9 +1597,12 @@ function buildHomeGrid() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "hub-home-card";
-    b.innerHTML = `<span class="hub-home-kind">${KIND_LABEL[k] || k}</span>`
-      + `<span class="hub-home-name">${d.name}</span>`
-      + `<span class="hub-home-path">${d.path}</span>`;
+    const preview = d.artifact ? ""
+      : `<span class="hub-home-preview" aria-hidden="true"><iframe sandbox="allow-same-origin" loading="lazy" src="${documentUrl(d.path)}" scrolling="no" tabindex="-1" title=""></iframe></span>`;
+    b.innerHTML = preview + `<span class="hub-home-meta"><span class="hub-home-kind">${KIND_LABEL[k] || k}</span>`
+      + `<span class="hub-home-name">${escapeMarkup(d.name)}</span>`
+      + `<span class="hub-home-path" title="${escapeMarkup(d.path)}">${escapeMarkup(d.path)}</span></span>`;
+    wireHomePreview(b.querySelector("iframe"));
     b.addEventListener("click", () => {
       kindFilter = k;
       setFolderFilterValue("", { silent: true });
@@ -1745,7 +1764,7 @@ function openPaletteFromQuery() {
   if (drawerPaletteSel) drawerPaletteSel.value = paletteSel.value;
   window.hubSyncSelects?.();
   applyPalette(main);
-  document.querySelectorAll(".thumb iframe").forEach(f => applyPalette(f));
+  document.querySelectorAll(".thumb iframe, .hub-home-preview iframe").forEach(f => applyPalette(f));
   document.getElementById("status").textContent = "palette: " + (PALETTES[idx].name || id);
   return true;
 }
@@ -1811,7 +1830,7 @@ function syncSelectPair(primaryId, drawerId, onChange) {
 syncSelectPair("fmt", "drawerFmt");
 syncSelectPair("palette", "drawerPalette", () => {
   applyPalette(main);
-  document.querySelectorAll(".thumb iframe").forEach(f => applyPalette(f));
+  document.querySelectorAll(".thumb iframe, .hub-home-preview iframe").forEach(f => applyPalette(f));
 });
 (function wireDrawerPersonFolder() {
   const dp = document.getElementById("drawerPersonFilter");

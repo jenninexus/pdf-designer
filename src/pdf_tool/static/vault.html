@@ -197,14 +197,14 @@ async function load() {
           ${u.vaultFile ? "<br>Vault: <code>" + esc(u.vaultFile) + "</code>" : ""}
         </div>
         <h3 class="hub-section-label">Go-to résumé packs</h3>
-        <div class="hub-table-scroll">
+        <div class="hub-table-scroll hub-stack">
         <table>
           <thead><tr><th>Pack</th><th>Targets</th><th class="hub-col-actions">Open</th></tr></thead>
           <tbody>
             ${packs.length ? packs.map(p => `
               <tr>
-                <td><strong>${esc(p.label)}</strong>${p.rule ? "<br><span class='hub-meta'>" + esc(p.rule) + "</span>" : ""}</td>
-                <td>${esc(p.targets || p.focus || "")}</td>
+                <td data-label="Pack"><strong>${esc(p.label)}</strong>${p.rule ? "<br><span class='hub-meta'>" + esc(p.rule) + "</span>" : ""}</td>
+                <td data-label="Targets">${esc(p.targets || p.focus || "")}</td>
                 <td class="hub-col-actions">${p.htmlExists
                   ? `<div class="hub-cell-actions">
                        <a class="hub-open" href="/?doc=${encodeURIComponent(p.html)}" title="Select in Design Hub library">Open in library</a>

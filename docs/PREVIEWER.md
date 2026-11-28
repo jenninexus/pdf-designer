@@ -45,7 +45,8 @@ leaves the welcome static and dismisses it instantly on activation. `?no-splash=
 directly, as do document, palette, and search links. `?splash=1` replays the welcome and is used by the packaged app.
 
 Hub chrome buttons share one family in `hub.css`: `.hub-btn` with `is-liquid` (primary),
-`is-glass`, `is-ice`, `is-violet`, `is-mint` or `is-quiet`. Recipes has Collage, Page models
+`is-glass`, `is-ice`, `is-violet` or `is-quiet`. Ice and violet outlines are the secondary actions in
+Vault, Recipes and the Wizard. Hover only fades light and glow; nothing sweeps or moves. Recipes has Collage, Page models
 and Palettes jump links and stacks its tables on phones. Vault lists résumé packs first,
 with skills and role tracks side by side from 992px. The Wizard shows validation beside the field.
 
