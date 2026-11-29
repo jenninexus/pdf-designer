@@ -132,9 +132,9 @@ Choose the appropriate publisher and account type, then use the exact Partner Ce
 |---|---|---|
 | Engine and local UI | Implemented, with deterministic document checks | Reuse accepted source/artifact receipts; test each release source |
 | Desktop shell | Electron main process, bundled-runtime builder and NSIS target exist | Rebuild from the chosen release source; old local binaries do not prove current source |
-| Store package | MakeAppx can package the same bundled Electron/Python/Chromium app as NSIS | Use the exact publisher identity and review distribution rights and bundled notices before submitting |
+| Store package | 0.1.9.0 x64 built with the publisher identity; the Store build bundles no browser and renders with installed Edge or Chrome | Review bundled notices again for each new version |
 | Clean Windows lifecycle | A release harness exercises two versions of the same provisional MSIX identity | Retain install, export, update and uninstall receipts from clean offline Windows 10/11 x64 |
 | Publisher and commerce | Public source and optional tips are available | Confirm publisher, licensing and support. Treat paid packs and their fulfillment as a separate delivery path |
-| Store review | No certification or listing acceptance recorded | Run applicable certification checks and obtain an explicit submission decision |
+| Store review | 0.1.9.0 submitted on 2026-11-29 and in certification; no acceptance recorded yet. The Certification Kit was not run first | Record the result, then check the Store-delivered install, export, update and uninstall |
 
 The public clone and packaged export flow use no project dotenv file. Build and publishing credentials belong in a private account or host configuration. Keep local settings, signing material and Windows release binaries out of public Git. Run the privacy hook and inspect the exact package file list before distribution. See [Public vs local split](PUBLIC-LOCAL-SPLIT.md).
