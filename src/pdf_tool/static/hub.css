@@ -1427,7 +1427,7 @@ html.drawer-resizing, html.drawer-resizing * { cursor: ew-resize !important; use
 .thumb.compare-excluded { opacity: 0.46; }
 .thumb.compare-excluded:hover { opacity: 0.78; }
 .thumb .frame {
-  height: 132px;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   position: relative;
   pointer-events: none;
@@ -3023,13 +3023,16 @@ html.hub-splash-skip .hub-splash { display: none !important; }
   .hub-bar .hub-drawer-toggle { display: none !important; }
 }
 
-.hub-appearance-settings > summary {
-  cursor: pointer;
-  color: var(--hub-control-ink);
-  padding: 8px 10px;
-  border-radius: var(--hub-menu-item-radius);
+.hub-settings-heading {
+  margin: 0;
+  padding: 8px 10px 6px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--hub-control-muted);
 }
-.hub-appearance-settings > summary:is(:hover, :focus-visible) { background: var(--hub-control-hover); }
+.hub-settings-section { margin-top: 6px; border-top: 1px solid var(--hub-control-border); padding-top: 2px; }
 .hub-appearance-settings fieldset {
   display: flex;
   gap: 14px;
@@ -3281,9 +3284,10 @@ body.hub-page .hub-page-wrap .hub-stack .hub-cell-actions :is(a.hub-open, button
 /* Library home: previewed cards, bounded widths, one-line paths. */
 .hub-home-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 18px; max-width: 1560px; }
 .hub-home-card { align-items: stretch; gap: 0; padding: 0; min-width: 0; max-width: 380px; overflow: hidden; border-radius: 16px; transition: border-color var(--motion), box-shadow var(--motion); }
-.hub-home-card:hover { transform: none; background: var(--dash-card); box-shadow: 0 8px 28px rgba(0, 0, 0, .28); }
+.hub-home-card:hover { transform: none; background: var(--dash-card); border-color: color-mix(in srgb, var(--dash-accent) 60%, transparent); box-shadow: 0 10px 30px rgba(0, 0, 0, .36); }
+.thumb.sel .meta { background: color-mix(in srgb, var(--dash-accent) 14%, var(--ae-solid)); box-shadow: inset 3px 0 0 var(--dash-accent); }
 .hub-home-card:focus-visible { outline: 2px solid var(--dash-accent); outline-offset: 3px; }
-.hub-home-preview { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; pointer-events: none; border-bottom: 1px solid var(--dash-card-border); }
+.hub-home-preview { display: block; position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #fff; pointer-events: none; border-bottom: 1px solid var(--dash-card-border); }
 .hub-home-preview iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: top left; }
 .hub-home-meta { display: grid; gap: 4px; min-width: 0; padding: 12px 14px 14px; }
 .hub-home-name { font-size: 1rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3340,3 +3344,10 @@ body.hub-page .hub-page-wrap .hub-stack .hub-cell-actions :is(a.hub-open, button
   .hub-splash-stage { zoom: 1.4; }
   .hub-splash-docs .hub-doc, .hub-splash-docs::before, .hub-splash-docs::after { zoom: 1.35; }
 }
+
+/* Vault: identity header, even section labels, and file paths that wrap at slashes only when they must. */
+body.hub-page .hub-card:has(.hub-vault-grid) > h2 { text-align: left; font-size: 1.4rem; margin-bottom: 2px; }
+body.hub-page .hub-card:has(.hub-vault-grid) > h2 + .hub-meta { text-align: left; margin-bottom: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--dash-card-border); }
+body.hub-page .hub-card:has(.hub-vault-grid) .hub-section-label { text-align: left; }
+body.hub-page .hub-card:has(.hub-vault-grid) .hub-vault-grid .hub-chips { justify-content: flex-start; }
+body.hub-page .hub-card:has(.hub-vault-grid) code.path-mini { margin-inline: 0; overflow-wrap: break-word; word-break: normal; }

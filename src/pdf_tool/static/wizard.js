@@ -313,4 +313,19 @@
       card.textContent = 'Voice Seed preview is unavailable.';
     }
   });
+  // Show which file is picked, and highlight the box while a file is dragged over it.
+  const fileInput = byId('starterFiles');
+  const fileName = document.createElement('p');
+  fileName.className = 'wizard-file-name';
+  fileName.setAttribute('aria-live', 'polite');
+  fileName.hidden = true;
+  fileInput.after(fileName);
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    fileName.textContent = file ? `Selected: ${file.name}` : '';
+    fileName.hidden = !file;
+    fileInput.classList.toggle('has-file', Boolean(file));
+  });
+  ['dragenter', 'dragover'].forEach(type => fileInput.addEventListener(type, () => fileInput.classList.add('is-drag')));
+  ['dragleave', 'dragend', 'drop'].forEach(type => fileInput.addEventListener(type, () => fileInput.classList.remove('is-drag')));
 })();

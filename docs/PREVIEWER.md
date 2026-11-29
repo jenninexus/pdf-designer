@@ -46,13 +46,16 @@ directly, as do document, palette, and search links. `?splash=1` replays the wel
 
 Hub chrome buttons share one family in `hub.css`: `.hub-btn` with `is-liquid` (primary),
 `is-glass`, `is-ice`, `is-violet` or `is-quiet`. Ice and violet outlines are the secondary actions in
-Vault, Recipes and the Wizard. Hover only fades light and glow; nothing sweeps or moves. Recipes has Collage, Page models
-and Palettes jump links and stacks its tables on phones. Vault lists résumé packs first,
+Vault, Recipes and the Wizard. Hover only fades light and glow; nothing sweeps or moves. Recipes opens as a grid with live example previews,
+category filters, search and a remembered Grid/List toggle; List keeps the ids, paths and commands.
+Focus rings stay off for mouse and touch and appear once Tab or the arrow keys are used. Vault lists résumé packs first,
 with skills and role tracks side by side from 992px. The Wizard shows validation beside the field.
 
 The app mark and Windows icon are rebuilt from one master with
 `python scripts/build-app-icons.py <master.png>`.
-Open **Help & support** from Settings or the compact menu for contact and optional donations.
+Settings shows Appearance and **Help & support** as open sections: contact and privacy
+([privacy notice](https://jenninexus.com/pdf-designer-privacy)), product information and the Library help block.
+Document previews are laid out at Letter width or wider and scale with their card or the Library sash.
 
 The Hub links a generated Aesyna static adapter at `/_hub/hub-aesyna.css`; authoring
 tokens live in the `syna-theme-kit` PDF Designer profile. The `www-theme-kit` profile and
@@ -309,7 +312,7 @@ own interfaces.
 Previewed HTML and SVG are sandboxed, including when opened directly. Inline
 styles, workspace CSS, images, and fonts remain available for preview and palette
 switching. Document scripts, embedded frames, forms and remote subresources are
-blocked. Use local assets or inline data images in documents. Hub PDF and PNG
+blocked. The one exception: a gallery `index.html` under `_candidates/` may frame files in its own folder. Use local assets or inline data images in documents. Hub PDF and PNG
 exports use an isolated Chromium page that can request only permitted local
 assets. The standalone CLI continues to render files with the caller's local
 browser privileges. The Hub trusts native processes running as the same user.

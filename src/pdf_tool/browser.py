@@ -36,6 +36,15 @@ DOCUMENT_CSP = (
 )
 
 
+def document_csp(url: str) -> str:
+    """DOCUMENT_CSP, plus one exception: a gallery index may frame files in its own folder."""
+    base = url.split("?", 1)[0].split("#", 1)[0]
+    folder, _, name = base.rpartition("/")
+    if name != "index.html" or "/_candidates" not in folder or any(c in folder for c in ";, '\"\r\n"):
+        return DOCUMENT_CSP
+    return f"{DOCUMENT_CSP}; frame-src {folder}/"
+
+
 def open_render_document(
     browser, source: Path, *, workspace: Path | None = None, resolve_asset=None,
     wait_until="load", **page_options,
@@ -67,7 +76,7 @@ def open_render_document(
             return
         route.fulfill(path=target, headers={
             "Content-Type": DOCUMENT_TYPES[target.suffix.lower()],
-            "Content-Security-Policy": DOCUMENT_CSP,
+            "Content-Security-Policy": document_csp(route.request.url),
             "X-Content-Type-Options": "nosniff",
             "X-DNS-Prefetch-Control": "off",
         })

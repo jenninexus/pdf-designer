@@ -8,6 +8,7 @@
   <script src="/_hub/hub-appearance.js"></script>
   <link rel="stylesheet" href="/_hub/hub-controls.css">
 <link rel="stylesheet" href="/_hub/hub.css">
+<link rel="stylesheet" href="/_hub/recipes.css">
 <link rel="preload" as="image" href="/_hub/hub-app-icon.png">
 <link rel="icon" type="image/png" href="/_hub/hub-app-icon.png">
 <script>
@@ -109,73 +110,182 @@ try {
     </button>
   </div>
 </aside>
-<main class="hub-page-wrap">
+<main class="hub-page-wrap recipes-wrap">
   <h1>Recipe gallery · Layouts + palettes</h1>
-  <p class="hub-page-lead">Browse tracked <code>layouts/</code> (structure) and <code>themes/presets/</code> (color). Same registries the CLI already uses — discovery chrome, not a second renderer.</p>
-  <nav class="hub-jump" aria-label="Recipe sections">
-    <a class="hub-btn is-ice" href="#collage">Collage</a>
-    <a class="hub-btn is-violet" href="#page-models">Page models</a>
-    <a class="hub-btn is-ice" href="#palettes">Palettes</a>
-  </nav>
+  <p class="hub-page-lead">Layouts, collages and palettes for your documents. Grid shows what each one looks like; List keeps the ids, paths and commands.</p>
+  <div class="recipe-toolbar">
+    <div class="recipe-filters" role="group" aria-label="Recipe category">
+      <button type="button" data-filter="all" aria-pressed="true">All <span></span></button>
+      <button type="button" data-filter="page-models" aria-pressed="false">Layouts <span></span></button>
+      <button type="button" data-filter="collage" aria-pressed="false">Collages <span></span></button>
+      <button type="button" data-filter="palettes" aria-pressed="false">Palettes <span></span></button>
+    </div>
+    <input type="search" id="recipeSearch" placeholder="Search recipes…" aria-label="Search recipes" autocomplete="off">
+    <div class="recipe-views" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+      <button type="button" data-view="list" aria-pressed="false">List</button>
+    </div>
+  </div>
   <div id="err" class="empty" hidden></div>
   <div id="root" class="empty">Loading…</div>
 </main>
 <script src="/_hub/drawer-resize.js"></script>
 <script>
+const VIEW_KEY = "pdf-designer.hub.recipeView";
+const SECTIONS = ["page-models", "collage", "palettes"];
+let gallery = null;
+let view = "grid";
+try { if (localStorage.getItem(VIEW_KEY) === "list") view = "list"; } catch (_) {}
+let filter = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "all";
+
 async function load() {
   const root = document.getElementById("root");
   const err = document.getElementById("err");
   err.hidden = true;
-  root.classList.add("empty");
   try {
     const r = await fetch("/api/recipe-gallery", { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.json();
-    const counts = data.counts || {};
-    root.innerHTML = "";
-    root.classList.remove("empty");
-
-    const collage = data.collageRecipes || [];
-    root.appendChild(section(
-      `Collage recipes (${counts.collage ?? collage.length})`,
-      "layouts/collage/*.json — <code>python -m pdf_tool.collage --recipe &lt;id&gt;</code>",
-      collageTable(collage), "collage"
-    ));
-
-    const documents = data.documentLayouts || data.resumeLayouts || [];
-    root.appendChild(section(
-      `Document page models (${counts.document ?? counts.resume ?? documents.length})`,
-      "layouts/{cover-letter,letter,resume,work-examples,presentation}/*.json — Letter documents + 16:9 business starters (equal margins, content-fit).",
-      resumeTable(documents), "page-models"
-    ));
-
-    const palettes = data.palettePresets || [];
-    root.appendChild(section(
-      `Palette presets (${counts.palettes ?? palettes.length})`,
-      "themes/presets/*.json — audition in the Hub swapper (or deep-link below).",
-      paletteGrid(palettes), "palettes"
-    ));
-    // Sections render after load, so honour a deep link now that its target exists.
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-
-    if (data.hubHint) {
-      const p = document.createElement("p");
-      p.className = "hub-hint";
-      p.textContent = data.hubHint;
-      root.appendChild(p);
-    }
-    if (data.cli && data.cli.listRecipes) {
-      const p = document.createElement("p");
-      p.className = "hub-hint";
-      p.innerHTML = "CLI list: <code>" + esc(data.cli.listRecipes) + "</code>";
-      root.appendChild(p);
-    }
+    gallery = await r.json();
+    render();
   } catch (e) {
     err.hidden = false;
     err.textContent = "Failed to load /api/recipe-gallery: " + e.message;
     root.textContent = "";
   }
 }
+
+function render() {
+  if (!gallery) return;
+  const root = document.getElementById("root");
+  const query = document.getElementById("recipeSearch").value.trim().toLowerCase();
+  const match = r => !query || [r.id, r.name, r.description, r.aesthetic, r.bestFor, r.notes, r.family, r.category]
+    .join(" ").toLowerCase().includes(query);
+  const rows = {
+    "page-models": (gallery.documentLayouts || gallery.resumeLayouts || []).filter(match),
+    "collage": (gallery.collageRecipes || []).filter(match),
+    "palettes": (gallery.palettePresets || []).filter(match),
+  };
+  const info = {
+    "page-models": ["Layouts", "Letter page models and 16:9 business starters", resumeTable],
+    "collage": ["Collages", "Image layouts for <code>python -m pdf_tool.collage --recipe &lt;id&gt;</code>", collageTable],
+    "palettes": ["Palettes", "Colors you can audition on any document", paletteGrid],
+  };
+  for (const button of document.querySelectorAll("[data-filter]")) {
+    const key = button.dataset.filter;
+    button.setAttribute("aria-pressed", String(key === filter));
+    button.querySelector("span").textContent = key === "all"
+      ? SECTIONS.reduce((n, id) => n + rows[id].length, 0) : rows[key].length;
+  }
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  }
+  root.innerHTML = "";
+  root.classList.remove("empty");
+  for (const id of SECTIONS) {
+    if ((filter !== "all" && filter !== id) || !rows[id].length) continue;
+    const [title, sub, table] = info[id];
+    const body = view === "list" ? table(rows[id]) : cardGrid(id, rows[id]);
+    root.appendChild(section(`${title} (${rows[id].length})`, sub, body, id));
+  }
+  if (!root.children.length) root.appendChild(emptyNode("No recipes match that search."));
+}
+
+function cardGrid(kind, rows) {
+  const grid = document.createElement("div");
+  grid.className = "recipe-grid";
+  for (const r of rows) grid.appendChild(kind === "palettes" ? paletteCard(r) : layoutCard(kind, r));
+  grid.querySelectorAll("button.copy").forEach(bindCopy);
+  return grid;
+}
+
+function layoutCard(kind, r) {
+  const card = document.createElement("article");
+  card.className = "recipe-card";
+  const collage = kind === "collage";
+  const open = r.previewPath ? "/?doc=" + encodeURIComponent(r.previewPath) : "";
+  const art = r.previewPath
+    ? `<iframe sandbox="allow-same-origin" loading="lazy" src="/${escAttr(r.previewPath)}" scrolling="no" tabindex="-1" title=""></iframe>`
+    : `<span class="recipe-sketch sketch-${escAttr(r.family || r.category || "page")}"><i></i><i></i><i></i><i></i><i></i></span>`;
+  card.innerHTML = `
+    <div class="recipe-art" aria-hidden="true">${art}</div>
+    <div class="recipe-body">
+      <span class="recipe-tag">${collage ? "Collage" : esc(r.category || "Layout")}</span>
+      <h3>${esc(r.id)}</h3>
+      <p>${esc(r.bestFor || "")}</p>
+      <div class="recipe-actions">
+        ${open ? `<a class="hub-open" href="${escAttr(open)}">${collage ? "Open example" : "Open"}</a>` : ""}
+        ${r.cli ? `<button type="button" class="copy" data-copy="${escAttr(r.cli)}">Copy CLI</button>` : ""}
+        <a class="hub-open" href="/${escAttr(r.path || "")}" target="_blank" rel="noopener">JSON</a>
+      </div>
+    </div>`;
+  const frame = card.querySelector("iframe");
+  if (frame) fitPreview(frame);
+  return card;
+}
+
+function paletteCard(p) {
+  const card = document.createElement("article");
+  card.className = "recipe-card";
+  const dark = (p.modes && p.modes.dark) || {};
+  const light = (p.modes && p.modes.light) || {};
+  const sw = dark.swatches || light.swatches || {};
+  const color = key => /^#[0-9a-f]{3,8}$/i.test(sw[key] || "") ? sw[key] : "currentColor";
+  card.innerHTML = `
+    <div class="recipe-art recipe-art-palette" aria-hidden="true" style="background:${color("--bg")}">
+      <b style="color:${color("--primary")}">Aa</b>
+      <span style="background:${color("--primary")}"></span><span style="background:${color("--secondary")}"></span>
+      <span style="background:${color("--accent")}"></span><span style="background:${color("--support")}"></span>
+    </div>
+    <div class="recipe-body">
+      <span class="recipe-tag">Palette</span>
+      <h3>${esc(p.name || p.id)}</h3>
+      <p>${esc(p.description || p.aesthetic || "")}</p>
+      <div class="recipe-actions">
+        <a class="hub-open" href="${escAttr(dark.hubUrl || "/")}">Try dark</a>
+        <a class="hub-open" href="${escAttr(light.hubUrl || "/")}">Try light</a>
+      </div>
+    </div>`;
+  return card;
+}
+
+// Lay the example out at Letter width or wider, then scale it into the card.
+const fits = new WeakMap();
+const fitObserver = new ResizeObserver(entries => entries.forEach(e => fits.get(e.target)?.()));
+function fitPreview(frame) {
+  const box = frame.parentElement;
+  const fit = () => {
+    if (!box.clientWidth) return;
+    frame.style.width = "816px";
+    const width = Math.max(frame.contentDocument?.body?.scrollWidth || 816, 816);
+    const scale = box.clientWidth / width;
+    frame.style.width = width + "px";
+    frame.style.height = (box.clientHeight / scale) + "px";
+    frame.style.transform = `scale(${scale})`;
+  };
+  fits.set(box, fit);
+  frame.addEventListener("load", fit);
+  fitObserver.observe(box);
+}
+
+document.querySelector(".recipe-filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  filter = button.dataset.filter;
+  history.replaceState(null, "", filter === "all" ? location.pathname : "#" + filter);
+  render();
+});
+document.querySelector(".recipe-views").addEventListener("click", event => {
+  const button = event.target.closest("[data-view]");
+  if (!button) return;
+  view = button.dataset.view;
+  try { localStorage.setItem(VIEW_KEY, view); } catch (_) {}
+  render();
+});
+document.getElementById("recipeSearch").addEventListener("input", render);
+window.addEventListener("hashchange", () => {
+  const next = location.hash.slice(1);
+  if (SECTIONS.includes(next)) { filter = next; render(); }
+});
 
 function techDetails(html) {
   const open = window.matchMedia("(min-width: 576px)").matches ? " open" : "";

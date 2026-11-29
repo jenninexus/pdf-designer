@@ -114,3 +114,10 @@
 }
 
 [data-hub-appearance="light"] .draft-fields { --dash-card-bg: var(--ae-solid); }
+
+/* File picked or dragged over: make the state and the file name obvious. */
+.wizard-page .draft-fields input#starterFiles.is-drag { border-style: solid; border-color: var(--ae-ice); background: color-mix(in srgb, var(--ae-ice) 14%, transparent); }
+.wizard-page .draft-fields input#starterFiles.has-file { border-style: solid; border-color: var(--ae-ice); }
+.wizard-file-name { margin: 6px 0 0; font-weight: 700; color: var(--ae-ice); overflow-wrap: anywhere; }
+.wizard-page .draft-fields :is(input, textarea):read-only:not([type="file"]):not([type="checkbox"]):not([type="radio"]) { border-style: dashed; opacity: .8; }
+.wizard-page :is(input, textarea, select):disabled { cursor: not-allowed; opacity: .55; }

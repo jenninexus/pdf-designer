@@ -163,11 +163,34 @@ def _palette_presets(root: Path) -> list[dict]:
     return out
 
 
+# Public example documents that show what a recipe produces.
+_LAYOUT_EXAMPLES = {
+    "resume": "default-resume/default-resume.html",
+    "cover-letter": "default-cover-letter/default-cover-letter.html",
+    "letter": "default-letter/personal-letter.html",
+    "work-examples": "default-work-examples/default-work-examples.html",
+}
+_COLLAGE_EXAMPLES = {
+    "hero-mosaic": "default-gallery/_candidates/hero-mosaic.html",
+    "uniform-grid": "default-gallery/_candidates/uniform-grid.html",
+}
+
+
+def _add_previews(root: Path, rows: list[dict], examples: dict[str, str], key: str) -> None:
+    for row in rows:
+        name = examples.get(str(row.get(key)))
+        if name and (root / "examples" / "profiles" / name).is_file():
+            row["previewPath"] = f"examples/profiles/{name}"
+
+
 def build_recipe_gallery(root: Path) -> dict:
     """Return a JSON-serializable gallery of public layouts + palette presets."""
     collage = _collage_recipes(root)
     documents = _document_layouts(root)
     palettes = _palette_presets(root)
+    _add_previews(root, documents, _LAYOUT_EXAMPLES, "category")
+    _add_previews(root, documents, {"pitch": "default-deck/default-deck.html"}, "id")
+    _add_previews(root, collage, _COLLAGE_EXAMPLES, "family")
     return {
         "ok": True,
         "collageRecipes": collage,

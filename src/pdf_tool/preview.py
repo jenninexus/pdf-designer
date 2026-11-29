@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from .browser import DOCUMENT_CSP, DOCUMENT_TYPES
+from .browser import DOCUMENT_TYPES, document_csp
 from .html_to_pdf import export_html_to_pdf
 from .paths import (
     brand_dirs,
@@ -828,7 +828,9 @@ try {
         <summary>Help &amp; support</summary>
         <p class="hub-support-copy">Find setup help, product information, and the app privacy notice.</p>
         <div class="hub-support-actions">
-          <a class="hub-support-btn" href="https://github.com/jenninexus/pdf-designer" target="_blank" rel="noopener noreferrer">Help and product information</a>
+          <a class="hub-support-btn" href="https://jenninexus.com/pdf-designer" target="_blank" rel="noopener noreferrer">Product information</a>
+          <a class="hub-support-btn" href="https://jenninexus.com/pdf-designer-privacy" target="_blank" rel="noopener noreferrer">Contact support &amp; privacy</a>
+          <a class="hub-support-btn" href="https://github.com/jenninexus/pdf-designer" target="_blank" rel="noopener noreferrer">Setup help on GitHub</a>
         </div>
       </details>
     </div>
@@ -1377,7 +1379,6 @@ function renderCompareControls(baseDocs) {
   focus.setAttribute("aria-pressed", String(compareFocus));
 }
 
-const THUMB_W = 248;
 const sidebar = document.getElementById("sidebar");
 
 function renderLibrary() {
@@ -1471,17 +1472,7 @@ function renderLibrary() {
           renderCompareControls(baseDocs);
         }
       });
-      const ifr = el.querySelector("iframe");
-      if (ifr) ifr.addEventListener("load", () => {
-        try {
-          const w = ifr.contentDocument?.body?.scrollWidth || 850;
-          const s = THUMB_W / Math.max(w, 320);
-          ifr.style.width = Math.max(w, 320) + "px";
-          ifr.style.height = (132 / s) + "px";
-          ifr.style.transform = `scale(${s})`;
-          applyPalette(ifr);
-        } catch (_) { /* cross-origin unlikely on localhost */ }
-      });
+      wireScaledPreview(el.querySelector("iframe"));
       el.addEventListener("click", () => select(d, el));
       det.appendChild(el);
     }
@@ -1598,20 +1589,26 @@ function goHome(opts) {
   showHome();
   clearDocumentLocation();
 }
-// Scale a document page to the card width, and again whenever the card resizes.
-function wireHomePreview(frame) {
+// Lay a document out at no less than Letter width, then scale it to its box. Fluid
+// documents would otherwise lay out at the box width and look hugely zoomed.
+const PAGE_W = 816;
+const previewFits = new WeakMap();
+const previewObserver = new ResizeObserver(entries => entries.forEach(e => previewFits.get(e.target)?.()));
+function wireScaledPreview(frame) {
   if (!frame) return;
   const box = frame.parentElement;
   const fit = () => {
-    if (!box.clientWidth) return;
-    const width = Math.max(frame.contentDocument?.body?.scrollWidth || 850, 320);
+    if (!box.clientWidth || !box.clientHeight) return;
+    frame.style.width = PAGE_W + "px";
+    const width = Math.max(frame.contentDocument?.body?.scrollWidth || PAGE_W, PAGE_W);
     const scale = box.clientWidth / width;
     frame.style.width = width + "px";
     frame.style.height = (box.clientHeight / scale) + "px";
     frame.style.transform = `scale(${scale})`;
   };
+  previewFits.set(box, fit);
   frame.addEventListener("load", () => { applyPalette(frame); fit(); });
-  new ResizeObserver(fit).observe(box);
+  previewObserver.observe(box);
 }
 
 function buildHomeGrid() {
@@ -1630,7 +1627,7 @@ function buildHomeGrid() {
     b.innerHTML = preview + `<span class="hub-home-meta"><span class="hub-home-kind">${KIND_LABEL[k] || k}</span>`
       + `<span class="hub-home-name">${escapeMarkup(d.name)}</span>`
       + `<span class="hub-home-path" title="${escapeMarkup(d.path)}">${escapeMarkup(d.path)}</span></span>`;
-    wireHomePreview(b.querySelector("iframe"));
+    wireScaledPreview(b.querySelector("iframe"));
     b.addEventListener("click", () => {
       kindFilter = k;
       setFolderFilterValue("", { silent: true });
@@ -2159,7 +2156,8 @@ def make_handler(root: Path, docs: list[dict], palettes: list[dict], *, theme_de
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Security-Policy", DOCUMENT_CSP if document else "frame-ancestors 'self'")
+            page_url = f"http://{self.headers.get('Host', '')}{self.path}"
+            self.send_header("Content-Security-Policy", document_csp(page_url) if document else "frame-ancestors 'self'")
             if document:
                 self.send_header("X-DNS-Prefetch-Control", "off")
             self.end_headers()

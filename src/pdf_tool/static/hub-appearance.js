@@ -15,6 +15,11 @@
   window.addEventListener("storage", event => {
     if (event.key === key) apply(event.newValue);
   });
+  // Focus rings stay off until someone navigates with the keyboard.
+  document.addEventListener("keydown", event => {
+    if (event.key === "Tab" || event.key.startsWith("Arrow")) root.dataset.keyboardNav = "";
+  }, true);
+  document.addEventListener("pointerdown", () => { delete root.dataset.keyboardNav; }, true);
   document.addEventListener("change", event => {
     const input = event.target;
     if (!input.matches("[data-hub-appearance-choice]")) return;

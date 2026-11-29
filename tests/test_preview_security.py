@@ -123,7 +123,7 @@ def test_chromium_preview_and_exports_cannot_run_document_code(hub, tmp_path):
         page.locator("#paletteMenu .hub-select-option").nth(1).click()
         assert frame.locator("html").evaluate("(node) => node.style.getPropertyValue('--primary')").strip()
         page.keyboard.press("Escape")
-        assert not any("/api/vault-overview" in url or url == origin + "/vault" for url in requests)
+        assert [url for url in requests if "/api/vault-overview" in url or url == origin + "/vault"] == []
 
         direct = browser.new_page()
         direct.goto(origin + "/" + quote(doc))
@@ -155,3 +155,13 @@ def test_chromium_preview_and_exports_cannot_run_document_code(hub, tmp_path):
         browser.close()
 
     assert external_hits == []
+
+
+def test_only_a_gallery_index_may_frame_and_only_its_own_folder():
+    from pdf_tool.browser import DOCUMENT_CSP, document_csp
+
+    base = "http://127.0.0.1:8787/collages/demo/_candidates/"
+    assert document_csp(base + "index.html?v=1") == f"{DOCUMENT_CSP}; frame-src {base}"
+    for url in (base + "hero-mosaic.html", "http://127.0.0.1:8787/documents/index.html",
+                "http://127.0.0.1:8787/a;b/_candidates/index.html"):
+        assert document_csp(url) == DOCUMENT_CSP

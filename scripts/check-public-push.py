@@ -295,7 +295,7 @@ def check_content(rev_range: list[str], markers: set[str]) -> list[str]:
     public_links: dict[str, list[str]] = {}
     for line in _marker_lines():
         path, _, url = line.strip().partition("\t")
-        if path.startswith("!") and path.endswith((".md", ".py", ".cjs")) and re.fullmatch(r"https://[^\s()'\"<>]+", url):
+        if path.startswith("!") and path.endswith((".md", ".py", ".cjs", ".js")) and re.fullmatch(r"https://[^\s()'\"<>]+", url):
             public_links.setdefault(path[1:], []).append(url)
     problems: list[str] = []
     for chunk in log.split("\x00")[1:]:

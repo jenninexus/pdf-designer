@@ -37,6 +37,12 @@
   --hub-menu-shadow: 0 12px 32px #17243c29;
 }
 
+/* Mouse and touch use, and first paint, draw no focus rings. Tab or arrow keys bring them back. */
+:root:not([data-keyboard-nav]) :is(a, button, summary, [tabindex], [role="separator"], input[type="file"],
+  input[type="radio"], input[type="checkbox"], input[type="checkbox"] + span):is(:focus, :focus-visible, :focus-visible + span) {
+  outline: none !important;
+}
+
 .hub-select-wrap { position: relative; min-width: 0; }
 select.hub-select-native { display: none !important; }
 .hub-select-wrap > .hub-select-trigger {

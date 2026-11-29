@@ -75,26 +75,30 @@
   const drawerBody = document.querySelector('.hub-drawer-body');
   const pin = bar.querySelector('.hub-bar-pin');
   function appearance(group) {
-    const settings = document.createElement('details');
+    const settings = document.createElement('div');
     settings.className = 'hub-appearance-settings';
     settings.innerHTML = `
-      <summary>Appearance</summary>
+      <p class="hub-settings-heading">Appearance</p>
       <fieldset aria-label="Hub color mode">
         <label><input type="radio" name="hub-appearance-${group}" value="dark" data-hub-appearance-choice> Dark</label>
         <label><input type="radio" name="hub-appearance-${group}" value="light" data-hub-appearance-choice> Light</label>
-      </fieldset>`;
+      </fieldset>
+      <a class="hub-settings-link" href="/recipes#palettes">Document palettes</a>`;
     settings.querySelectorAll('input').forEach(input => {
       input.checked = input.value === document.documentElement.dataset.hubAppearance;
     });
     return settings;
   }
-  function helpLink() {
-    const link = document.createElement('a');
-    link.className = 'hub-settings-link';
-    link.href = '/#hubSupport';
-    link.textContent = 'Help & support';
-    link.addEventListener('click', () => window.hubCloseDrawer?.());
-    return link;
+  function helpSection() {
+    const section = document.createElement('div');
+    section.className = 'hub-settings-section';
+    section.innerHTML = `
+      <p class="hub-settings-heading">Help &amp; support</p>
+      <a class="hub-settings-link" href="https://jenninexus.com/pdf-designer-privacy" target="_blank" rel="noopener noreferrer">Contact support &amp; privacy</a>
+      <a class="hub-settings-link" href="https://jenninexus.com/pdf-designer" target="_blank" rel="noopener noreferrer">Product information</a>
+      <a class="hub-settings-link" href="/#hubSupport">Help in the Library</a>`;
+    section.querySelector('a[href="/#hubSupport"]').addEventListener('click', () => window.hubCloseDrawer?.());
+    return section;
   }
   if (drawerBody && pin) {
     const menu = document.createElement('details');
@@ -105,12 +109,12 @@
     summary.innerHTML = '<span class="hub-fa-icon fa-gear" aria-hidden="true"></span><span class="hub-fa-icon fa-chevron-down hub-chevron" aria-hidden="true"></span>';
     const panel = document.createElement('div');
     panel.className = 'hub-more-panel';
-    panel.append(appearance('desktop'), helpLink());
+    panel.append(appearance('desktop'), helpSection());
     menu.append(summary, panel);
     pin.append(menu);
     const compactSettings = document.createElement('div');
     compactSettings.className = 'hub-drawer-section';
-    compactSettings.append(appearance('drawer'), helpLink());
+    compactSettings.append(appearance('drawer'), helpSection());
     drawerBody.append(compactSettings);
   }
   function showSupport() {

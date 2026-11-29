@@ -22,7 +22,9 @@ def test_wizard_is_a_design_hub_route_and_navigation_target():
     assert 'href="/wizard"' in APP_HTML
     assert ">Wizard</a>" in APP_HTML
     support = APP_HTML.split('id="hubSupport"', 1)[1].split("</details>", 1)[0]
-    assert 'href="https://github.com/jenninexus/pdf-designer"' in support
+    for url in ("https://github.com/jenninexus/pdf-designer", "https://jenninexus.com/pdf-designer",
+                "https://jenninexus.com/pdf-designer-privacy"):
+        assert f'href="{url}"' in support
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -34,7 +36,7 @@ def test_wizard_is_a_design_hub_route_and_navigation_target():
             assert ">Wizard</a>" in html
             assert 'src="/_hub/hub-modes.js"' in html
         with urlopen(f"http://127.0.0.1:{server.server_port}/_hub/hub-modes.js") as response:
-            assert "'/#hubSupport'" in response.read().decode("utf-8")
+            assert 'href="/#hubSupport"' in response.read().decode("utf-8")
         with urlopen(f"http://127.0.0.1:{server.server_port}/api/voice-card") as response:
             payload = json.loads(response.read())
             assert payload["ok"] is True

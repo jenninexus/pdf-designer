@@ -9,7 +9,9 @@ const path = require("node:path");
 
 const STARTUP_TIMEOUT_MS = 30_000;
 const SUPPORT_LINKS = new Set([
-  "https://github.com/jenninexus/pdf-designer"
+  "https://github.com/jenninexus/pdf-designer",
+  "https://jenninexus.com/pdf-designer",
+  "https://jenninexus.com/pdf-designer-privacy"
 ]);
 let runtimeChild = null;
 let runtimeUrl = null;

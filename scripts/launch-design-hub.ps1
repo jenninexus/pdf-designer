@@ -12,9 +12,11 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $url = "http://127.0.0.1:$Port/"
 
+# A large private workspace can take more than a second to list, so allow a slow answer.
+# A closed port still fails immediately.
 function Test-DesignHub {
     try {
-        $response = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 1
+        $response = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 15
         return $response.StatusCode -eq 200 -and $response.Content -match '<title>.*Design Hub'
     } catch {
         return $false
@@ -41,7 +43,7 @@ if (-not (Test-DesignHub)) {
     [void][System.Diagnostics.Process]::Start($startInfo)
 
     $ready = $false
-    for ($attempt = 0; $attempt -lt 40; $attempt++) {
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
         if (Test-DesignHub) { $ready = $true; break }
         Start-Sleep -Milliseconds 250
     }
