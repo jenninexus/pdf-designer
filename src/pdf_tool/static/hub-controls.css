@@ -1,7 +1,8 @@
 /* Shared Hub and reader appearance. Document preview and export tokens live in their sources. */
 :root {
   color-scheme: dark;
-  /* Soft blue-violet charcoal over the generated near-black base. */
+  /* Default dark background: "Blue charcoal" (owner choice, 2026-11-28).
+     Sits over the generated near-black base; hub.css adds the soft body gradients. */
   --ae-void: #13141d;
   --ae-surface: #181a25;
   --ae-solid: #1b1d29;
