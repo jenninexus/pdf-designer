@@ -19,6 +19,8 @@ Design documents in HTML and export them locally as PDFs. The Design Hub include
 - [Get started](docs/GETTING-STARTED.md) to set up the free toolkit and open the Design Hub.
 - [Browse the official docs](docs/README.md) for exports, templates, QA, and packaging.
 
+A free Windows app has been submitted to the Microsoft Store and is in certification. The listing link will be added here once it is approved.
+
 ## Wizard palette preview
 
 <picture>
