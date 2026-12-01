@@ -51,6 +51,9 @@ electron-builder’s `signing with signtool.exe` log.
 
 ## Store-format MSIX
 
+`build-runtime.ps1` clears executable headers that point at a missing signature, and `dist-msix.ps1` refuses to
+package one (`scripts/pe-signatures.ps1`). Store signing otherwise rejects the upload with `0x800700C1`.
+
 Build from clean source with CPython 3.12.10 x64, the pinned npm dependencies,
 and the x64 Windows SDK. The Store edition opens the bundled Design Hub and
 Wizard offline. PDF and PNG rendering uses an installed stable Microsoft Edge

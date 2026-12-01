@@ -70,6 +70,7 @@ if ($files | Where-Object FullName -Match '[\\/]browsers[\\/].*[\\/]setup\.exe$'
 if ($files | Where-Object { $_.Name -match '(^\.env($|\.)|\.(pfx|p12|pem|key)$|^runtime-ready\.txt$)' }) {
     throw 'The unpacked app contains unexpected private material.'
 }
+& (Join-Path $PSScriptRoot 'pe-signatures.ps1') -Path $app
 New-Item -ItemType Directory -Path $output | Out-Null
 
 Add-Type -AssemblyName System.Drawing

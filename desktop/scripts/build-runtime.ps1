@@ -152,6 +152,8 @@ if ($Release) {
     ) | Set-Content -LiteralPath (Join-Path $notices.FullName 'runtime-versions.txt') -Encoding utf8
 }
 
+& (Join-Path $PSScriptRoot 'pe-signatures.ps1') -Path $finalRuntimeRoot -Repair
+
 if (-not $Store) {
     $bundledChrome = Get-ChildItem -LiteralPath (Join-Path $finalRuntimeRoot 'browsers') -Filter chrome.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $bundledChrome) { throw 'The runtime is missing bundled Playwright Chromium.' }
