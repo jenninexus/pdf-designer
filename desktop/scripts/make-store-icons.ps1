@@ -1,5 +1,5 @@
 <#
-Builds the MSIX icon set from desktop/assets/store/source/D-1k.png (transparent, square master).
+Builds the MSIX icon set from desktop/assets/store/source/D-master.png (transparent, square, 2000 px).
 Writes Logo44/50/150 and Logo44.targetsize-N (plain and altform-unplated) into desktop/assets/store/.
 Downscales by repeated halving so 16 and 32 px stay crisp. Run after replacing the master.
 #>
@@ -8,7 +8,7 @@ param()
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Join-Path $PSScriptRoot '..\assets\store' | Resolve-Path
-$master = [Drawing.Bitmap]::FromFile((Join-Path $root 'source\D-1k.png'))
+$master = [Drawing.Bitmap]::FromFile((Join-Path $root 'source\D-master.png'))
 try {
     # Square the master (an off-by-one export is trimmed from the right/bottom edge of empty margin).
     $edge = [Math]::Min($master.Width, $master.Height)
