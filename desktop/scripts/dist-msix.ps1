@@ -73,24 +73,12 @@ if ($files | Where-Object { $_.Name -match '(^\.env($|\.)|\.(pfx|p12|pem|key)$|^
 & (Join-Path $PSScriptRoot 'pe-signatures.ps1') -Path $app
 New-Item -ItemType Directory -Path $output | Out-Null
 
-Add-Type -AssemblyName System.Drawing
-$image = [Drawing.Image]::FromFile((Join-Path $repo 'src/pdf_tool/static/hub-app-icon.png'))
-try {
-    foreach ($size in 44, 50, 150) {
-        $bitmap = [Drawing.Bitmap]::new($size, $size)
-        $graphics = [Drawing.Graphics]::FromImage($bitmap)
-        try {
-            $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-            $graphics.DrawImage($image, 0, 0, $size, $size)
-            $bitmap.Save((Join-Path $output "Logo$size.png"), [Drawing.Imaging.ImageFormat]::Png)
-        } finally {
-            $graphics.Dispose()
-            $bitmap.Dispose()
-        }
-    }
-} finally {
-    $image.Dispose()
+$storeAssets = Join-Path $repo 'desktop/assets/store'
+$logos = Get-ChildItem -LiteralPath $storeAssets -Filter 'Logo*.png'
+foreach ($required in 'Logo44.png', 'Logo50.png', 'Logo150.png', 'Logo44.targetsize-16.png', 'Logo44.targetsize-32.png') {
+    if ($logos.Name -notcontains $required) { throw "Missing $required. Run desktop/scripts/make-store-icons.ps1." }
 }
+foreach ($logo in $logos) { Copy-Item -LiteralPath $logo.FullName -Destination (Join-Path $output $logo.Name) }
 
 $certificate = $null
 if ($SignForTest) {
@@ -172,7 +160,7 @@ try {
             $payload
             '"' + $manifest + '" "AppxManifest.xml"'
             '"' + $provenance + '" "resources\release-source.json"'
-            foreach ($size in 44, 50, 150) { '"' + (Join-Path $output "Logo$size.png") + '" "Assets\Logo' + $size + '.png"' }
+            foreach ($logo in $logos) { '"' + (Join-Path $output $logo.Name) + '" "Assets\' + $logo.Name + '"' }
         ) | Set-Content -LiteralPath $mapping -Encoding utf8BOM
         $package = Join-Path $output "PDF-Designer-$number-x64.msix"
         & $makeappx pack /f $mapping /p $package /h SHA256
