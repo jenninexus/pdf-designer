@@ -1,5 +1,6 @@
 <#
-Builds the MSIX icon set from desktop/assets/store/source/D-master.png (transparent, square, 2000 px).
+Builds the MSIX icon set from desktop/assets/store/source/D-master.png (transparent, square, at least 1024 px).
+The master is a copy of storage/brand-design/logo-icons/D-tile-master.png (the rounded dark-tile D, trimmed, 2026-12-03).
 Writes Logo44/50/150 and Logo44.targetsize-N (plain and altform-unplated) into desktop/assets/store/.
 Downscales by repeated halving so 16 and 32 px stay crisp. Run after replacing the master.
 #>
