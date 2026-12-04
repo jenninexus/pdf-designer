@@ -135,6 +135,6 @@ Choose the appropriate publisher and account type, then use the exact Partner Ce
 | Store package | 0.1.9.0 x64 built with the publisher identity; the Store build bundles no browser and renders with installed Edge or Chrome | Review bundled notices again for each new version |
 | Clean Windows lifecycle | A release harness exercises two versions of the same provisional MSIX identity | Retain install, export, update and uninstall receipts from clean offline Windows 10/11 x64 |
 | Publisher and commerce | Public source and optional tips are available | Confirm publisher, licensing and support. Treat paid packs and their fulfillment as a separate delivery path |
-| Store review | 0.1.9.0 submitted on 2026-11-29 and in certification; no acceptance recorded yet. The Certification Kit was not run first | Record the result, then check the Store-delivered install, export, update and uninstall |
+| Store review | 0.1.10.0 passed certification and is published (public listing checked 2026-12-03). A Store install, launch, Wizard and three exports passed on a maintainer PC. The Certification Kit was not run first | Clean-PC offline install, update to the next version and uninstall receipts |
 
 The public clone and packaged export flow use no project dotenv file. Build and publishing credentials belong in a private account or host configuration. Keep local settings, signing material and Windows release binaries out of public Git. Run the privacy hook and inspect the exact package file list before distribution. See [Public vs local split](PUBLIC-LOCAL-SPLIT.md).

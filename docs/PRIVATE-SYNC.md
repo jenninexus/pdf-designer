@@ -51,6 +51,7 @@ Design Hub sees one workspace. It holds only:
 - `storage/docs/` (private operational protocol and lessons); machine-specific scripts/settings stay local
 - `layouts/application-packet.json` (editable private application-packet recipe)
 - Older private docs paths are still recognized for migration from earlier clones. Put new operating records under `storage/docs/`.
+- `docs/Operations/` (ignored release trackers such as the Store submission record and build runbook)
 - `.config/private-markers.txt` (so every machine guards every person's identifiers)
 - the local command sources in `.claude/commands/*.md`, so any machine can
   build any person's documents. The tracked `*.example.md` seeds stay public, and the `.codex/` and `.agents/`

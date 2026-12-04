@@ -66,6 +66,7 @@ SHARED_FILES = (
     "docs/WORKSPACE.md",
     "docs/HISTORY-SCRUB.md",
     "docs/private/",
+    "docs/Operations/",  # private release trackers (Microsoft Store, build runbook)
     ".config/private-markers.txt",
     # Bare personal commands (/make-resume, /pdf-start, ...). Their .codex/.agents wrappers are
     # generated on each machine from these, so they are not shared.

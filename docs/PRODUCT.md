@@ -118,13 +118,13 @@ TestPyPI upload and fresh-install proof passed for `pdf-designer 0.4.0` on 2026-
 
 ## Support (public)
 
-The GitHub repo is **free MIT**. There is no customer installer download yet.
+The GitHub repo is **free MIT**. The free Windows app is on the [Microsoft Store](https://apps.microsoft.com/detail/9PPCCT69XTKW). No AI service or account is involved, so nothing is billed per use.
 If the Design Hub or the smoke path helped, a suggested tip is **$3 or $5** via
 [PayPal.Me/jenninexus](https://paypal.me/jenninexus) or
 [Patreon](https://www.patreon.com/c/JenniNexus). A tip is not a paid product and
 does not unlock extra features.
 
-A one-click Windows installer, if it ships later, is a **thin shell** over this
+The Windows app is a **thin shell** over this
 same engine — not a second feature set, and not a reason to delay clone-safe
 fixes. Contributor build notes: [`WINDOWS-ELECTRON.md`](WINDOWS-ELECTRON.md).
 Maintainer channel/signing notes stay local (`storage/docs/CHANNELS.local.md`).
