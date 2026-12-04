@@ -828,6 +828,7 @@ try {
         <summary>Help &amp; support</summary>
         <p class="hub-support-copy">Find setup help, product information, and the app privacy notice.</p>
         <div class="hub-support-actions">
+          <a class="hub-support-btn" href="/guide">User guide</a>
           <a class="hub-support-btn" href="https://jenninexus.com/pdf-designer" target="_blank" rel="noopener noreferrer">Product information</a>
           <a class="hub-support-btn" href="https://jenninexus.com/pdf-designer-privacy" target="_blank" rel="noopener noreferrer">Contact support &amp; privacy</a>
           <a class="hub-support-btn" href="https://github.com/jenninexus/pdf-designer" target="_blank" rel="noopener noreferrer">Setup help on GitHub</a>
@@ -2310,6 +2311,13 @@ def make_handler(root: Path, docs: list[dict], palettes: list[dict], *, theme_de
                 target = (_STATIC_DIR / "vault.html").resolve()
                 if not target.is_file():
                     self._send(404, b"vault.html missing", "text/plain")
+                    return
+                self._send(200, target.read_bytes(), "text/html; charset=utf-8")
+                return
+            if path in ("/guide", "/guide.html"):
+                target = (_STATIC_DIR / "guide.html").resolve()
+                if not target.is_file():
+                    self._send(404, b"guide.html missing", "text/plain")
                     return
                 self._send(200, target.read_bytes(), "text/html; charset=utf-8")
                 return

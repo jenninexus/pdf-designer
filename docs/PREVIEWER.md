@@ -53,8 +53,10 @@ with skills and role tracks side by side from 992px. The Wizard shows validation
 
 The app mark and Windows icon are rebuilt from one master with
 `python scripts/build-app-icons.py <master.png>`.
-Settings shows Appearance and **Help & support** as open sections: contact and privacy
+Settings shows Appearance and **Help & support** as open sections: the offline **User guide** (`/guide`,
+`static/guide.html`, also exportable as the PDF manual), contact and privacy
 ([privacy notice](https://jenninexus.com/pdf-designer-privacy)), product information and the Library help block.
+Inside the Windows app only, an **App** section adds Restart app and Close app (see [Windows desktop](WINDOWS-ELECTRON.md)).
 Document previews are laid out at Letter width or wider and scale with their card or the Library sash.
 
 The Hub links a generated Aesyna static adapter at `/_hub/hub-aesyna.css`; authoring

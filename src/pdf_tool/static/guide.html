@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Designer user guide</title>
+<style>
+:root {
+  --bg: #eef1f6; --surface: #ffffff; --text: #1b1f2a; --dim: #4a5263; --border: #d5dae4;
+  --primary: #2d5fa8; --accent: #6b3db5;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.55; }
+.guide-nav { max-width: 8.5in; margin: 16px auto 0; padding: 0 16px; }
+.guide-nav a { color: var(--primary); font-weight: 600; }
+.page { max-width: 8.5in; margin: 16px auto 32px; padding: 0.65in; background: var(--surface); border-radius: 12px; }
+h1 { font-size: 30px; margin: 0 0 4px; color: var(--primary); }
+.lead { margin: 0 0 20px; color: var(--dim); }
+h2 { font-size: 19px; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--border); color: var(--accent); }
+h3 { font-size: 15px; margin: 16px 0 4px; }
+p, ul, ol { margin: 0 0 10px; }
+li { margin-bottom: 4px; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; background: #f1f3f8; padding: 1px 4px; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--dim); font-weight: 600; }
+.note { padding: 10px 12px; border-left: 4px solid var(--primary); background: #f1f5fb; }
+.toc { columns: 2; padding-left: 18px; }
+@media print {
+  @page { size: Letter; margin: 0.65in; }
+  body { background: #fff; font-size: 11pt; }
+  .guide-nav { display: none; }
+  .page { max-width: none; margin: 0; padding: 0; border-radius: 0; }
+  h2 { break-after: avoid; }
+  table, .note, li { break-inside: avoid; }
+  a { color: var(--primary); }
+}
+</style>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Guide navigation"><a href="/">← Back to the Design Hub</a></nav>
+<main class="page">
+  <h1>PDF Designer user guide</h1>
+  <p class="lead">Build a résumé and export light, dark and grayscale PDFs on your own Windows PC. No account, no subscription and no AI service are needed.</p>
+
+  <ol class="toc">
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#wizard">Build your résumé with the Wizard</a></li>
+    <li><a href="#library">Preview and export in the Library</a></li>
+    <li><a href="#files">Where your files are</a></li>
+    <li><a href="#more">Recipes, Vault and collages</a></li>
+    <li><a href="#faq">Questions and answers</a></li>
+    <li><a href="#help">Getting help</a></li>
+  </ol>
+
+  <h2 id="start">1. Getting started</h2>
+  <p>Open PDF Designer from the Start menu. The welcome screen offers two choices:</p>
+  <ul>
+    <li><strong>Open Design Hub</strong> shows the Library of example documents and your own files.</li>
+    <li><strong>Start wizard</strong> walks you through making your résumé.</li>
+  </ul>
+  <p>The app needs Microsoft Edge or Google Chrome installed on the PC. It uses that browser, offline, to turn your document into a PDF. Edge comes with Windows.</p>
+  <p>The toolbar at the top switches between <strong>Library</strong>, <strong>Recipes</strong>, <strong>Vault</strong> and <strong>Wizard</strong>. The gear button holds the light or dark Hub appearance, this guide, support links, and in the Windows app, <strong>Restart app</strong> and <strong>Close app</strong>.</p>
+
+  <h2 id="wizard">2. Build your résumé with the Wizard</h2>
+  <h3>Step 1: Start</h3>
+  <p>Choose one of three ways in:</p>
+  <ul>
+    <li><strong>Bring a file.</strong> Drop an old résumé onto the box, or choose it. PDF (with selectable text), Word (.docx), plain text, Markdown and HTML work, up to 2 MB. Then select <strong>Read résumé</strong>.</li>
+    <li><strong>Paste text.</strong> Open “Paste résumé text or add a cover letter” and paste.</li>
+    <li><strong>Start from scratch</strong> with an empty form.</li>
+  </ul>
+  <p class="note">The Wizard reads your file on your PC with simple rules, not AI. It suggests entries; you decide what stays. A scanned PDF has no selectable text, so paste the text instead.</p>
+  <h3>Step 2: Review</h3>
+  <p>Check every field: name, headline, contact details, summary, jobs, skills and education. Add a job with <strong>Add a job</strong>. Jobs are recognised most reliably when written as <code>Role — Organization</code> or <code>Role, Organization</code> with the dates on the same or the next line. Remove anything you do not want to claim.</p>
+  <h3>Step 3: Style</h3>
+  <p>Pick a palette, which section leads (experience or skills), the heading style and a page limit. “Two pages” is a limit: a short résumé still fits on one page.</p>
+  <h3>Step 4: Save</h3>
+  <p>Confirm the checkbox and select <strong>Save résumé and vault</strong>. Then <strong>Open my résumé</strong> shows it in the Library.</p>
+
+  <h2 id="library">3. Preview and export in the Library</h2>
+  <p>Select a document card to preview it. Use <strong>Export</strong> in the toolbar to save:</p>
+  <table>
+    <tr><th>Export</th><th>Use it for</th></tr>
+    <tr><td>Light PDF</td><td>Job boards, company portals and printing. Plain text layer that applicant tracking systems can read.</td></tr>
+    <tr><td>Dark PDF</td><td>Sharing with people: portfolio sites, email, messages.</td></tr>
+    <tr><td>Grayscale PDF</td><td>Black-and-white printing.</td></tr>
+  </table>
+  <p>Exports never overwrite: a second export of the same file is saved as <code>-v2</code>, <code>-v3</code> and so on. All exports are US Letter with even margins.</p>
+
+  <h2 id="files">4. Where your files are</h2>
+  <p>Everything lives in <code>Documents\PDF Designer</code>. If Windows backs up your Documents folder to OneDrive, this folder is backed up too.</p>
+  <table>
+    <tr><th>Folder</th><th>Holds</th></tr>
+    <tr><td><code>resumes\&lt;your-id&gt;\</code></td><td>Your editable résumé (.html) and its PDF exports.</td></tr>
+    <tr><td><code>vaults\</code></td><td>Your vault: the facts you have confirmed, reused for every résumé.</td></tr>
+    <tr><td><code>users\</code>, <code>profiles\</code></td><td>Your contact details and résumé settings.</td></tr>
+    <tr><td><code>examples\</code></td><td>Fictional example documents you can copy from.</td></tr>
+  </table>
+  <p>Uninstalling the app leaves this folder in place, so your work is never deleted by an uninstall. Delete it yourself if you no longer want it.</p>
+
+  <h2 id="more">5. Recipes, Vault and collages</h2>
+  <ul>
+    <li><strong>Recipes</strong> shows page layouts, palettes and collage layouts you can preview.</li>
+    <li><strong>Vault</strong> is a readable overview of your saved skills and claims.</li>
+    <li><strong>Collages and presentations</strong>: the Library also holds example collage and presentation documents to adapt.</li>
+  </ul>
+
+  <h2 id="faq">6. Questions and answers</h2>
+  <h3>Does PDF Designer use AI? Who pays for it?</h3>
+  <p>No AI runs in the app and nothing is billed. Import, layout and export all run locally with fixed rules. You do not need Claude, ChatGPT or any other AI tool, account or API key.</p>
+  <h3>Can I use my own AI assistant with it?</h3>
+  <p>Optional. Your files are plain HTML and JSON in <code>Documents\PDF Designer</code>, so any assistant you already use can help edit them, at your own cost and under that assistant’s terms. PDF Designer does not send your files anywhere.</p>
+  <h3>Does it need the internet?</h3>
+  <p>No. Building and exporting work offline. Only the help and product links open web pages, in your browser.</p>
+  <h3>Is my résumé uploaded anywhere?</h3>
+  <p>No. The app runs a small service that only your PC can reach. There is no account and no cloud storage.</p>
+  <h3>Export fails or says no browser was found.</h3>
+  <p>Install or update Microsoft Edge or Google Chrome, then use <strong>Restart app</strong> from the gear menu.</p>
+  <h3>The app looks stuck.</h3>
+  <p>Use <strong>Restart app</strong> from the gear menu. Your saved files are not affected.</p>
+  <h3>Can I edit the résumé by hand?</h3>
+  <p>Yes. Open the <code>.html</code> file in <code>resumes\&lt;your-id&gt;\</code> in any text editor, save, then refresh the Library and export again.</p>
+
+  <h2 id="help">7. Getting help</h2>
+  <ul>
+    <li><a href="https://jenninexus.com/pdf-designer" target="_blank" rel="noopener noreferrer">Product page and updates</a></li>
+    <li><a href="https://jenninexus.com/pdf-designer-privacy" target="_blank" rel="noopener noreferrer">Support contact and privacy notice</a></li>
+    <li><a href="https://github.com/jenninexus/pdf-designer" target="_blank" rel="noopener noreferrer">Free source code and developer setup on GitHub</a></li>
+  </ul>
+</main>
+</body>
+</html>

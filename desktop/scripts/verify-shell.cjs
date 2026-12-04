@@ -53,6 +53,11 @@ includes(main, "documentsLooksCloudRedirected", "shell must detect redirected Do
 assert(!main.includes("autoUpdater"), "desktop shell must not include an auto-updater");
 includes(main, "SUPPORT_LINKS.has(url)", "external window requests must use the fixed support allowlist");
 includes(main, 'new URL(url).pathname.toLowerCase().endsWith(".pdf")', "local popup must be a PDF original");
+includes(main, '["/__desktop/restart", () => restartApp()]', "Hub restart action must be wired");
+includes(main, '["/__desktop/quit", () => app.quit()]', "Hub close action must be wired");
+includes(main, "if (!isAllowedRuntimeUrl(url)) return null;", "app actions must come from the runtime origin only");
+includes(main, "app.releaseSingleInstanceLock()", "restart must release the single-instance lock before relaunching");
+includes(main, "shell:AppsFolder", "Store restart must relaunch through the shell to keep package identity");
 includes(main, "const bounds = windowBounds(1360, 900)", "main window must use display-bounded sizing");
 includes(main, "...windowBounds(720, 460)", "startup recovery must use display-bounded sizing");
 

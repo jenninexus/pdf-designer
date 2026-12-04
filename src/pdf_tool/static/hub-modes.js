@@ -94,12 +94,29 @@
     section.className = 'hub-settings-section';
     section.innerHTML = `
       <p class="hub-settings-heading">Help &amp; support</p>
+      <a class="hub-settings-link" href="/guide">User guide</a>
       <a class="hub-settings-link" href="https://jenninexus.com/pdf-designer-privacy" target="_blank" rel="noopener noreferrer">Contact support &amp; privacy</a>
       <a class="hub-settings-link" href="https://jenninexus.com/pdf-designer" target="_blank" rel="noopener noreferrer">Product information</a>
       <a class="hub-settings-link" href="/#hubSupport">Help in the Library</a>`;
     section.querySelector('a[href="/#hubSupport"]').addEventListener('click', () => window.hubCloseDrawer?.());
     return section;
   }
+  // Restart and Close exist only in the Windows app; the desktop shell marks its user agent
+  // and turns these loopback navigations into app actions (desktop/main.cjs).
+  const inDesktopApp = navigator.userAgent.includes('PDFDesignerDesktop');
+  function appSection() {
+    const section = document.createElement('div');
+    section.className = 'hub-settings-section';
+    section.innerHTML = `
+      <p class="hub-settings-heading">App</p>
+      <button type="button" class="hub-settings-link" data-app-action="restart">Restart app</button>
+      <button type="button" class="hub-settings-link" data-app-action="quit">Close app</button>`;
+    section.querySelectorAll('[data-app-action]').forEach(button => {
+      button.addEventListener('click', () => { location.href = `/__desktop/${button.dataset.appAction}`; });
+    });
+    return section;
+  }
+  const settingsSections = (group) => [appearance(group), helpSection(), ...(inDesktopApp ? [appSection()] : [])];
   if (drawerBody && pin) {
     const menu = document.createElement('details');
     menu.className = 'hub-more hub-settings-menu';
@@ -109,12 +126,12 @@
     summary.innerHTML = '<span class="hub-fa-icon fa-gear" aria-hidden="true"></span><span class="hub-fa-icon fa-chevron-down hub-chevron" aria-hidden="true"></span>';
     const panel = document.createElement('div');
     panel.className = 'hub-more-panel';
-    panel.append(appearance('desktop'), helpSection());
+    panel.append(...settingsSections('desktop'));
     menu.append(summary, panel);
     pin.append(menu);
     const compactSettings = document.createElement('div');
     compactSettings.className = 'hub-drawer-section';
-    compactSettings.append(appearance('drawer'), helpSection());
+    compactSettings.append(...settingsSections('drawer'));
     drawerBody.append(compactSettings);
   }
   function showSupport() {

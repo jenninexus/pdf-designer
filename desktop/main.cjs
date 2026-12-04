@@ -104,6 +104,39 @@ async function startRuntime(workspace) {
   return waitForRuntimeUrl(readyFile, runtimeChild);
 }
 
+// The Hub asks the shell for app actions by navigating to these loopback paths.
+// The navigation is always cancelled; nothing is served at them.
+const APP_ACTIONS = new Map([
+  ["/__desktop/restart", () => restartApp()],
+  ["/__desktop/quit", () => app.quit()]
+]);
+const DESKTOP_UA_MARK = "PDFDesignerDesktop";
+
+function storeAppUserModelId() {
+  // Store (MSIX) installs live in ...\WindowsApps\<name>_<version>_<arch>__<publisherId>\.
+  const folder = path.basename(path.dirname(process.execPath));
+  const match = /^([^_]+)_[^_]+_[^_]*__([a-z0-9]+)$/i.exec(folder);
+  return match ? `${match[1]}_${match[2]}!PDFDesigner` : null;
+}
+
+function restartApp() {
+  const storeId = process.windowsStore ? storeAppUserModelId() : null;
+  stopRuntime();
+  app.releaseSingleInstanceLock();
+  if (storeId) {
+    // Relaunch through the shell so the new process keeps the package identity.
+    spawn("explorer.exe", [`shell:AppsFolder\\${storeId}`], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  } else {
+    app.relaunch();
+  }
+  app.exit(0);
+}
+
+function appAction(url) {
+  if (!isAllowedRuntimeUrl(url)) return null;
+  return APP_ACTIONS.get(new URL(url).pathname) || null;
+}
+
 function isAllowedRuntimeUrl(url) {
   try {
     const expected = new URL(runtimeUrl);
@@ -159,8 +192,16 @@ function createMainWindow() {
   });
   window.webContents.on("will-attach-webview", (event) => event.preventDefault());
   window.webContents.on("will-navigate", (event, target) => {
+    const action = appAction(target);
+    if (action) {
+      event.preventDefault();
+      action();
+      return;
+    }
     if (!isAllowedRuntimeUrl(target)) event.preventDefault();
   });
+  // Lets the Hub show its Restart and Close app controls only inside this shell.
+  window.webContents.setUserAgent(`${window.webContents.getUserAgent()} ${DESKTOP_UA_MARK}`);
   window.once("ready-to-show", () => window.show());
   const launch = new URL(runtimeUrl);
   launch.searchParams.set("splash", "1");

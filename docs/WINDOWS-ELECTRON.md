@@ -178,6 +178,10 @@ The shell logs a warning when the Documents path looks redirected (`OneDrive`,
 - Electron uses `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`.
 - The renderer has no preload bridge, remote content, auto-updater, telemetry, account flow, or cloud sync.
 - The runtime binds to `127.0.0.1` and reuses its last port when available so Hub preferences keep the same browser origin across upgrades. Electron restricts in-app navigation to the current origin. The fixed Help & support links and optional Voice Seed repository open through the system handler. The PDF reader can open the local original in a dedicated window.
+- Restart app and Close app: the shell appends `PDFDesignerDesktop` to the window's user agent so the Hub shows these
+  Settings controls only in the app. They navigate to `/__desktop/restart` or `/__desktop/quit` on the runtime origin;
+  the shell cancels that navigation and acts. Restart stops the runtime, releases the single-instance lock and, in a
+  Store install, relaunches through `shell:AppsFolder\<package family>!PDFDesigner` to keep package identity.
 - The bundled Python runtime gives Playwright the adjacent, bundled Chromium executable explicitly. It does not need a user environment variable, system Python, or a second renderer.
 
 ### Local-process and Documents boundary
