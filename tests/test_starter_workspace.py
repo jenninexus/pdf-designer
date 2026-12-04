@@ -24,6 +24,18 @@ def test_save_starter_writes_inferred_vault(tmp_path: Path):
     assert (tmp_path / "profiles" / "alex-rivera-resume.json").is_file()
 
 
+@pytest.mark.parametrize(("jobs", "expected_pages"), [(1, 1), (6, 2)])
+def test_two_page_limit_keeps_a_short_resume_on_one_page(tmp_path: Path, jobs: int, expected_pages: int):
+    draft = draft_from_text(resume_text=RESUME, filenames=["alex-resume.txt"])
+    job = draft["jobs"][0]
+    bullet = "Shipped a reusable document system that teams used for every customer-facing release"
+    draft["jobs"] = [{**job, "bullets": [bullet] * 4} for _ in range(jobs)]
+    options = {"layout": "experience-first", "palette": "default-resume", "resumeMaxPages": 2}
+    save_starter(tmp_path, draft, slug="alex-rivera", template_root=ROOT, resume_options=options)
+    html = (tmp_path / "resumes/alex-rivera/alex-rivera-resume.html").read_text(encoding="utf-8")
+    assert html.count('<div class="page">') == expected_pages
+
+
 def test_save_starter_refuses_examples_slug(tmp_path: Path):
     draft = draft_from_text(resume_text=RESUME, filenames=["alex-resume.txt"])
     with pytest.raises(ValueError, match="examples"):

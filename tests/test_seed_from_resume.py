@@ -102,6 +102,25 @@ def test_html_resume_extracts_body_text_and_ignores_scripts():
     assert draft["jobs"][0]["bullets"] == ["Built a reusable résumé."]
 
 
+def test_comma_job_headings_need_a_date():
+    text = """Sam Rivera
+EXPERIENCE
+Designer, Example Studio
+2022 - Present
+- Built a document system.
+Led design, research and QA for two teams
+Engineer, Other Co | 2019 - 2021
+Notes, with a comma but no dates
+"""
+    jobs = draft_from_text(resume_text=text)["jobs"]
+    assert [(job["role"], job["org"], job["dates"]) for job in jobs] == [
+        ("Designer", "Example Studio", "2022 - Present"),
+        ("Engineer", "Other Co", "2019 - 2021"),
+    ]
+    assert jobs[0]["bullets"] == ["Built a document system."]
+    assert jobs[0]["summary"] == "Led design, research and QA for two teams"
+
+
 def test_empty_html_directs_user_to_text_fallback():
     with pytest.raises(ValueError, match="No selectable text"):
         draft_from_uploads([{"name": "resume.html", "text": '<img src="scan.png">'}])

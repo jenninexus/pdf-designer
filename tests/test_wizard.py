@@ -127,10 +127,8 @@ def test_compact_wizard_imports_reviews_styles_and_exports(tmp_path, max_pages, 
             )
             headings = preview.locator(".page").first.locator("section h2").all_text_contents()
             assert "Skills" in headings
-            if max_pages == 1:
-                assert headings.index("Skills") < headings.index("Work experience")
-            else:
-                assert "Work experience" not in headings
+            # The fixture fits one page, so the two-page limit does not force a sparse second page.
+            assert headings.index("Skills") < headings.index("Work experience")
             assert not errors
             profile = json.loads((tmp_path / "profiles/alex-rivera-resume.json").read_text(encoding="utf-8"))
             assert profile["theme"]["preset"] == ("plasma-drift" if max_pages == 2 else "slate-ink")
@@ -147,7 +145,7 @@ def test_compact_wizard_imports_reviews_styles_and_exports(tmp_path, max_pages, 
                 result = response.json()
                 assert result["ok"], result
                 pdf = PdfReader(result["outputs"][0])
-                assert len(pdf.pages) == max_pages
+                assert len(pdf.pages) == 1
                 assert float(pdf.pages[0].mediabox.width) == 612
                 assert float(pdf.pages[0].mediabox.height) == 792
                 assert "Python" in pdf.pages[0].extract_text()

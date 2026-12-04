@@ -185,18 +185,38 @@ def _parse_skills(lines: list[str]) -> list[str]:
     return out
 
 
+def _comma_job(heading: str, line: str, following: str) -> tuple[str, str] | None:
+    """`Role, Organization` is a job heading only when dated on its own line or by a date-only next line.
+
+    A sentence that happens to contain a comma (ends with a period, or is followed by another
+    dated heading) stays description text.
+    """
+    if "," not in heading or len(heading) > 90 or heading.endswith("."):
+        return None
+    next_is_dates = bool(_YEAR_SPAN.search(following)) and not _YEAR_SPAN.sub("", following).strip(" |–—-,()")
+    if not (_YEAR_SPAN.search(line) or next_is_dates):
+        return None
+    role, org = (part.strip() for part in heading.split(",", 1))
+    return (role, org) if role and org else None
+
+
 def _parse_jobs(lines: list[str]) -> list[dict]:
     jobs: list[dict] = []
     current: dict | None = None
-    for line in lines:
+    for index, line in enumerate(lines):
         dates = _YEAR_SPAN.search(line)
         bullet = _BULLET.match(line)
         heading = _YEAR_SPAN.sub("", line).rstrip(" |–—-,()") if dates else line
         job_match = _JOB_LINE.match(heading)
-        if job_match and not bullet:
+        following = lines[index + 1] if index + 1 < len(lines) else ""
+        comma_job = None if job_match or bullet else _comma_job(heading, line, following)
+        if (job_match or comma_job) and not bullet:
             if current:
                 jobs.append(current)
-            left, right = job_match.group("left").strip(), job_match.group("right").strip()
+            if job_match:
+                left, right = job_match.group("left").strip(), job_match.group("right").strip()
+            else:
+                left, right = comma_job
             current = {
                 "org": right,
                 "role": left,

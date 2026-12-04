@@ -336,6 +336,32 @@ def build_profile(slug: str, template: dict, name: str) -> dict:
     return profile
 
 
+def _fits_one_page(user: dict, vault: dict) -> bool:
+    """Conservative CSS-pixel height estimate for the starter template (14px/1.45 body, Letter at 0.65in).
+
+    Overestimates on purpose: a borderline résumé keeps the two-page split rather than overflowing.
+    """
+    line, chars_per_line, budget = 21, 88, 860
+
+    def lines(text) -> int:
+        return max(1, -(-len(str(text or "")) // chars_per_line))
+
+    identity = user.get("identity", {})
+    height = 46 + 12 + 24 + line * 2  # name, job title and contact rows
+    if identity.get("summary"):
+        height += 50 + line * lines(identity["summary"])
+    jobs = vault.get("employment", [])
+    if jobs:
+        height += 50
+    for job in jobs:
+        height += 14 + line * 2 + (line * lines(job.get("summary")) if job.get("summary") else 0)
+        height += sum(8 + line * lines(bullet) for bullet in job.get("bullets", []))
+    for rows in (vault.get("skills", {}).get("imported", []), vault.get("education", [])):
+        if rows:
+            height += 50 + sum(8 + line * lines(row.get("claim")) for row in rows)
+    return height <= budget
+
+
 def _resume_html(
     user: dict, vault: dict, layout: str, palette: dict, base_css: str, *,
     heading_case: str, page_cap: int, gradient: bool = False,
@@ -399,7 +425,8 @@ html:not([data-theme="light"]) .page {
         return (f'<div class="page"><div class="page-main"><header class="page-head">{header}</header>'
                 f'{body}</div><footer class="page-sig">{name}</footer></div>')
 
-    if page_cap == 1:
+    # "Two pages" is a limit, not a quota: a résumé that fits on one Letter page stays on one.
+    if page_cap == 1 or _fits_one_page(user, vault):
         pages = page(first_page_body + second_page_body, first_page=True)
     else:
         pages = page(first_page_body, first_page=True) + page(second_page_body)
